@@ -204,7 +204,7 @@ nav button{min-width:0;font-size:clamp(9.5px,2.9vw,11px);white-space:nowrap}
 <script>
 'use strict';
 /* ========= Utilidades y fechas (Europe/Madrid) ========= */
-const APP_VERSION='2026.12.06-2';
+const APP_VERSION='2026.12.06-3';
 const TZ='Europe/Madrid',START='2026-12-07',END='2027-03-06',TOTAL=90,KEY='proyecto90.v1';
 let clockOff=+window.__P90_OFF||0;
 const nowMs=()=>Date.now()+clockOff;
@@ -234,7 +234,7 @@ const num=v=>{if(v===''||v==null)return null;const x=Number(String(v).replace(',
 const LEVELS=[['Novato',0,'🥉'],['Aspirante',100,'🥈'],['Titular',250,'🥇'],['Capitán',450,'🎖️'],['Muro',700,'🧤']];
 const WHY_DEF='Quiero un físico más atlético, hacer mi primera dominada, mejorar mi resistencia y recuperar mi nivel como portero de fútbol siete. Y demostrarme que soy capaz de mantener la disciplina durante 90 días.';
 const defState=()=>({app:'proyecto90',v:2,created:nowMs(),lv:0,logs:{},matches:{},metrics:{},ach:{},evals:{},finished:false,lastExport:null,
-  settings:{sound:true,voice:false,rest:75,time:'17:00',why:WHY_DEF,vol:.8,rate:1,voiceName:'',vib:true}});
+  settings:{sound:true,voice:false,rest:75,time:'17:00',why:WHY_DEF,vol:.8,rate:1,voiceName:'',vib:true,vmode:'auto'}});
 let S=defState(),storeOK=true,memOnly=false;
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.app==='proyecto90')S=sanitize(o)}}catch(e){storeOK=false;memOnly=true}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storeOK=true}catch(e){storeOK=false;memOnly=true}}
@@ -247,7 +247,7 @@ function sanitize(o){const d=defState();const r=d;
   if(o.metrics)for(const k in o.metrics){if(!isDate(k))continue;const m={};mk.forEach(f=>{const v=num(o.metrics[k][f]);if(v!==null)m[f]=v});if(o.metrics[k].nota)m.nota=String(o.metrics[k].nota).slice(0,300);if(Object.keys(m).length)r.metrics[k]=m}
   if(o.ach)for(const k in o.ach)if(isDate(String(o.ach[k])))r.ach[k]=o.ach[k];
   if(o.evals)for(const k in o.evals)r.evals[k]={next:String((o.evals[k]||{}).next||'').slice(0,400)};
-  const s=o.settings||{};r.settings={sound:s.sound!==false,voice:!!s.voice,rest:[60,75,90].includes(+s.rest)?+s.rest:75,time:/^\d{2}:\d{2}$/.test(s.time)?s.time:'17:00',why:s.why?String(s.why).slice(0,600):WHY_DEF,vol:s.vol==null||!isFinite(+s.vol)?.8:clamp(+s.vol,0,1),rate:s.rate==null||!isFinite(+s.rate)?1:clamp(+s.rate,.6,1.4),voiceName:s.voiceName?String(s.voiceName).slice(0,80):'',vib:s.vib!==false};
+  const s=o.settings||{};r.settings={sound:s.sound!==false,voice:!!s.voice,rest:[60,75,90].includes(+s.rest)?+s.rest:75,time:/^\d{2}:\d{2}$/.test(s.time)?s.time:'17:00',why:s.why?String(s.why).slice(0,600):WHY_DEF,vol:s.vol==null||!isFinite(+s.vol)?.8:clamp(+s.vol,0,1),rate:s.rate==null||!isFinite(+s.rate)?1:clamp(+s.rate,.6,1.4),voiceName:s.voiceName?String(s.voiceName).slice(0,80):'',vib:s.vib!==false,vmode:['auto','langonly','firstes','plain'].includes(s.vmode)?s.vmode:'auto'};
   return r}
 const todayStr=()=>mNow().date;
 
@@ -454,7 +454,7 @@ const canVib=()=>typeof navigator.vibrate==='function';
 function vib(p){try{if(S.settings.vib&&canVib()&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(p)}catch(e){}}
 /* ========= Voz (SpeechSynthesis) ========= */
 const hasVoice=()=>'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
-const VO={voices:[],last:'',err:'',started:false,wd:null,errTs:0};const UTT=[];
+const VO={voices:[],last:'',err:'',started:false,wd:null,errTs:0,log:[]};function vlog(e){VO.log.push({t:Date.now(),e});if(VO.log.length>14)VO.log.shift()}const UTT=[];
 function loadVoices(){if(!hasVoice())return;try{const v=speechSynthesis.getVoices();if(v&&v.length)VO.voices=v}catch(e){}}
 function onVoices(){loadVoices();try{const vs=$('#vstat');if(vs)vs.textContent=voiceStatus()}catch(e){}try{if(typeof TAB!=='undefined'&&TAB==='mas'&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))renderMas()}catch(e){}}
 if(hasVoice()){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',onVoices)}catch(e){try{speechSynthesis.onvoiceschanged=onVoices}catch(e2){}}[300,1000,2500].forEach(t=>setTimeout(onVoices,t))}
@@ -469,10 +469,13 @@ function voiceStatus(){if(!hasVoice())return'Este navegador no incluye síntesis
   return es.length+' voces en español · usando: '+(v?v.name+' ('+v.lang+')':'voz predeterminada del sistema')+(VO.err?' · '+VO.err:'')}
 function speak(t,o){o=o||{};if(!t||!hasVoice())return false;if(!o.force&&!S.settings.voice)return false;if(o.rec!==false)VO.last=t;
   const synth=speechSynthesis;
-  const go=()=>{try{const u=new SpeechSynthesisUtterance(t),v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='es-ES';u.rate=clamp(S.settings.rate,.6,1.4);u.volume=clamp(S.settings.vol,0,1);u.pitch=1;
-      u.onstart=()=>{VO.started=true;VO.err='';const c=$('#cverr');if(c)c.textContent='';const e=$('#vstat');if(e)e.textContent=voiceStatus()};
-      u.onerror=ev=>{const er=ev&&ev.error;if(er==='interrupted'||er==='canceled')return;voiceErr(er||'error')};
-      UTT.push(u);if(UTT.length>8)UTT.shift();VO.started=false;synth.speak(u);
+  const go=()=>{try{const u=new SpeechSynthesisUtterance(t),mode=o.mode||S.settings.vmode||'auto';let v=null;if(mode==='auto')v=pickVoice();else if(mode==='firstes')v=esVoices()[0]||null;
+      if(v){u.voice=v;u.lang=v.lang}else if(mode!=='plain')u.lang='es-ES';
+      u.rate=clamp(S.settings.rate,.6,1.4);u.volume=clamp(S.settings.vol,0,1);u.pitch=1;
+      u.onstart=()=>{VO.started=true;VO.err='';vlog('inicio');const c=$('#cverr');if(c)c.textContent='';const e=$('#vstat');if(e)e.textContent=voiceStatus()};
+      u.onend=()=>vlog('fin');
+      u.onerror=ev=>{const er=ev&&ev.error;vlog('error:'+(er||'?'));if(er==='interrupted'||er==='canceled')return;voiceErr(er||'error')};
+      UTT.push(u);if(UTT.length>8)UTT.shift();VO.started=false;vlog('speak('+mode+')');synth.speak(u);
       if(!o.queue){clearTimeout(VO.wd);VO.wd=setTimeout(()=>{if(!VO.started&&!VO.err)voiceErr('sin-respuesta')},4500)}}catch(e){voiceErr(String(e&&e.message||e))}};
   try{synth.resume&&synth.resume()}catch(e){}
   const busy=synth.speaking||synth.pending;
@@ -624,6 +627,23 @@ function closeSummary(more){const s=SUM;SUM=null;$('#coach').classList.remove('o
 /* pausa automática si la app pasa a segundo plano (iOS suspende el JS) y recuperación del bloqueo de pantalla */
 document.addEventListener('visibilitychange',()=>{if(!C||C.done)return;if(document.hidden){if(!C.paused)setPause(true);saveSess()}else{acquireWake();tick()}});
 window.addEventListener('pagehide',()=>{if(C&&!C.done){if(!C.paused){const s=C.steps[C.i];if(s.k==='timed'||s.k==='rest')C.remPause=Math.max(0,C.endAt-Date.now());C.paused=true}saveSess()}});
+
+/* ========= Asistente y diagnóstico de voz ========= */
+const VMODES=[['auto','voz española automática'],['langonly','solo idioma es-ES, sin elegir voz'],['firstes','primera voz en español de la lista'],['plain','voz predeterminada del sistema']];
+let VW=null;
+function openVW(){VW={n:0,played:false};renderVW()}
+function renderVW(){const m=VMODES[VW.n];openSheet('<div class="grab"></div><h2 class="disp" style="font-size:22px">Asistente de voz</h2><p class="mu sm" style="margin:6px 0 10px">Prueba '+(VW.n+1)+' de '+VMODES.length+': <b>'+esc(m[1])+'</b>. Sube el volumen de medios y desactiva el modo silencio.</p><div class="acts"><button class="btn pri" data-act="vw-play">🗣 Reproducir</button>'+(VW.played?'<button class="btn" data-act="vw-yes">✅ Sí, se oye</button><button class="btn bad" data-act="vw-no">❌ No se oye</button>':'')+'<button class="btn ghost" data-act="close-sheet">Cerrar</button></div>')}
+function diagText(){const L=[],ua=navigator.userAgent||'';
+  L.push('App: '+APP_VERSION);L.push('Navegador: '+ua.slice(0,140));
+  L.push('Modo app instalada: '+((navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))?'sí':'no'));
+  L.push('speechSynthesis: '+(hasVoice()?'sí':'NO'));
+  if(hasVoice()){try{L.push('Estado: hablando='+speechSynthesis.speaking+' pendiente='+speechSynthesis.pending+' pausado='+speechSynthesis.paused)}catch(e){}
+    L.push('Voces: '+VO.voices.length+' en total, '+esVoices().length+' en español');L.push('Español: '+(esVoices().map(v=>v.name+' ('+v.lang+(v.localService?'':', red')+')').join('; ')||'ninguna'));
+    L.push('Modo de voz: '+S.settings.vmode+' · voz elegida: '+(S.settings.voiceName||'automática')+' · velocidad '+S.settings.rate+' · volumen '+S.settings.vol);
+    L.push('Último error: '+(VO.err||'ninguno'));L.push('Eventos: '+(VO.log.slice(-8).map(x=>new Date(x.t).toISOString().slice(14,19)+' '+x.e).join(' | ')||'sin eventos'))}
+  L.push('Audio (Web Audio): '+(audioOK()?(AC?AC.state:'sin iniciar'):'NO'));L.push('Pantalla activa: '+(navigator.wakeLock?'soportada':'no soportada'));L.push('Vibración: '+(canVib()?'soportada':'no soportada'));
+  return L.join('\n')}
+function showDiag(failed){openSheet('<div class="grab"></div><h2 class="disp" style="font-size:22px">Diagnóstico de voz</h2>'+(failed?'<p class="mu sm" style="margin:6px 0 10px">Ninguna de las pruebas se ha oído. Esto puede depender del dispositivo, no de tus datos.</p>':'')+'<div class="ph">'+esc(diagText())+'</div><div class="acts" style="margin-top:10px"><button class="btn sm" data-act="diag-copy">Copiar diagnóstico</button></div>'+(failed?'<div class="card" style="margin-top:12px"><h3>Qué puedes probar</h3><ul class="pl sm"><li>Abre la app desde Safari si estás en Chrome: en iPhone Safari es el que mejor admite la voz.</li><li>Ajustes → Accesibilidad → Contenido hablado → Voces → Español: descarga una voz (Mónica o Jorge).</li><li>Sube el volumen de medios y desactiva el modo silencio.</li><li>Mientras tanto, desactiva la voz: los sonidos distintos funcionan igual y el entrenamiento no cambia.</li></ul></div>':'')+'<button class="btn ghost" data-act="close-sheet" style="margin-top:10px">Cerrar</button>')}
 /* ========= Infraestructura de interfaz ========= */
 function openSheet(h){$('#sheetbox').innerHTML=h;$('#sheet').classList.add('on')}
 function closeSheet(){$('#sheet').classList.remove('on')}
@@ -887,7 +907,7 @@ function renderMas(){const s=S.settings;let h='<div class="top"><div class="logo
    (hasVoice()?'<div class="tg"><span>Instrucciones por voz</span><button class="sw'+(s.voice?' on':'')+'" data-act="set-voice" aria-label="Voz"></button></div>'+
    '<label class="f">Velocidad · '+s.rate.toFixed(2).replace(/0$/,'')+'×</label><input type="range" id="set-rate" min="0.6" max="1.4" step="0.05" value="'+s.rate+'">'+
    (es.length?'<label class="f">Voz</label><select class="in" id="set-voicesel"><option value="">Automática (español de España)</option>'+es.map(v=>'<option value="'+esc(v.name)+'"'+(v.name===s.voiceName?' selected':'')+'>'+esc(v.name)+' · '+esc(v.lang)+'</option>').join('')+'</select>':'')+
-   '<div class="grid2" style="margin-top:10px"><button class="btn sm" data-act="voice-test">🗣 Probar voz</button><button class="btn sm" data-act="voice-repeat">🔁 Repetir última</button></div><p class="mu sm" id="vstat" style="margin-top:8px">'+esc(voiceStatus())+'</p>':'<p class="mu sm">Este navegador no incluye síntesis de voz, así que las instrucciones habladas no están disponibles. Los sonidos sí.</p>')+
+   '<div class="grid2" style="margin-top:10px"><button class="btn sm" data-act="voice-test">🗣 Probar voz</button><button class="btn sm" data-act="voice-repeat">🔁 Repetir última</button></div><div class="grid2" style="margin-top:8px"><button class="btn sm" data-act="vw-open">🔧 Asistente de voz</button><button class="btn sm" data-act="diag-open">📋 Diagnóstico</button></div><p class="mu sm" id="vstat" style="margin-top:8px">'+esc(voiceStatus())+'</p>':'<p class="mu sm">Este navegador no incluye síntesis de voz, así que las instrucciones habladas no están disponibles. Los sonidos sí.</p>')+
    '<div style="margin-top:12px">'+(canVib()?'<div class="tg"><span>Vibración</span><button class="sw'+(s.vib?' on':'')+'" data-act="set-vib" aria-label="Vibración"></button></div>':'<div class="hist"><span>📳 Vibración</span><span class="mu">No disponible</span></div><p class="mu sm">Safari en iPhone no permite vibrar desde páginas web, y no lo simulo. Los avisos se hacen con sonidos y voz.</p>')+'</div>'+
    '<p class="mu sm" style="margin-top:8px">Si no oyes nada en el iPhone: sube el volumen, desactiva el modo silencio y toca «Probar voz» o «Probar sonido» una vez.</p></div>';
   h+='<div class="card"><h3>Ajustes</h3><label class="f" style="margin-top:0">Descanso entre rondas</label><div class="seg">'+[60,75,90].map(r=>'<button data-act="set-rest" data-v="'+r+'" class="'+(s.rest===r?'on':'')+'">'+r+' s</button>').join('')+'</div><label class="f">Hora de entreno (cuenta atrás)</label><div class="fw"><input class="in" type="time" id="set-time" value="'+esc(s.time)+'"></div><label class="f">Mi porqué</label><textarea class="ta" id="set-why" maxlength="600" rows="5">'+esc(s.why)+'</textarea>'+
@@ -930,6 +950,12 @@ document.addEventListener('click',e=>{
    case'snd-test':ensureAudio();SND.start();setTimeout(()=>SND.rest(),800);setTimeout(()=>SND.end(),1700);toast(S.settings.sound?'Sonidos: empezar, descansar, terminar.':'Los avisos sonoros están desactivados.');break;
    case'voice-test':ensureAudio();loadVoices();speak('Prueba de voz. Flexiones, diez repeticiones. Cuando termines, pulsa hecho. Descanso. Cinco, cuatro, tres, dos, uno. Ya.',{force:true});break;
    case'voice-repeat':speak(C?buildScript(C.i,true):(VO.last||'Todavía no hay ninguna instrucción que repetir.'),{force:true});break;
+   case'vw-open':openVW();break;
+   case'vw-play':ensureAudio();loadVoices();VW.played=true;speak('Prueba de voz número '+(VW.n+1)+'. Flexiones, diez repeticiones.',{force:true,mode:VMODES[VW.n][0]});renderVW();break;
+   case'vw-yes':S.settings.vmode=VMODES[VW.n][0];S.settings.voice=true;save();closeSheet();toast('Voz configurada y activada.');renderMas();break;
+   case'vw-no':VW.n++;VW.played=false;if(VW.n>=VMODES.length)showDiag(true);else renderVW();break;
+   case'diag-open':showDiag(false);break;
+   case'diag-copy':{const tx=diagText();let ok=false;try{navigator.clipboard&&navigator.clipboard.writeText(tx);ok=!!navigator.clipboard}catch(x){}toast(ok?'Diagnóstico copiado.':'Selecciona el texto y cópialo.');break}
    case'upd-check':checkUpdate(true);break;
    case'upd-go':{const u=location.href.split('#')[0].split('?')[0];location.replace(u+'?v='+Date.now());break}
    case'sess-resume':{const ss=readSess();if(ss)runCoach(ss.ds,ss.opt,ss);else{toast('La sesión ya no está disponible.');renderHoy()}break}
