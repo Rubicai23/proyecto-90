@@ -204,7 +204,7 @@ nav button{min-width:0;font-size:clamp(9.5px,2.9vw,11px);white-space:nowrap}
 <script>
 'use strict';
 /* ========= Utilidades y fechas (Europe/Madrid) ========= */
-const APP_VERSION='2026.12.06-3';
+const APP_VERSION='2026.12.06-4';
 const TZ='Europe/Madrid',START='2026-12-07',END='2027-03-06',TOTAL=90,KEY='proyecto90.v1';
 let clockOff=+window.__P90_OFF||0;
 const nowMs=()=>Date.now()+clockOff;
@@ -467,19 +467,20 @@ const VERR={'not-allowed':'Safari ha bloqueado la voz hasta que toques «Probar 
 function voiceErr(code){const m=VERR[code]||('Error de voz: '+code);VO.err=m;const e=$('#vstat');if(e)e.textContent=voiceStatus();const c=$('#cverr');if(c)c.textContent='🗣 '+m;const n=Date.now();if(n-VO.errTs>8000){VO.errTs=n;toast(m)}}
 function voiceStatus(){if(!hasVoice())return'Este navegador no incluye síntesis de voz.';const es=esVoices(),v=pickVoice();
   return es.length+' voces en español · usando: '+(v?v.name+' ('+v.lang+')':'voz predeterminada del sistema')+(VO.err?' · '+VO.err:'')}
+const ACHAIN=['plain','langonly','firstes'];
 function speak(t,o){o=o||{};if(!t||!hasVoice())return false;if(!o.force&&!S.settings.voice)return false;if(o.rec!==false)VO.last=t;
   const synth=speechSynthesis;
-  const go=()=>{try{const u=new SpeechSynthesisUtterance(t),mode=o.mode||S.settings.vmode||'auto';let v=null;if(mode==='auto')v=pickVoice();else if(mode==='firstes')v=esVoices()[0]||null;
+  const go=()=>{try{const u=new SpeechSynthesisUtterance(t),mode0=o.mode||S.settings.vmode||'auto',tr=o.tr||0,mode=mode0==='auto'?(S.settings.voiceName?'named':ACHAIN[Math.min(tr,2)]):mode0;let v=null;if(mode==='named')v=pickVoice();else if(mode==='firstes')v=esVoices()[0]||null;
       if(v){u.voice=v;u.lang=v.lang}else if(mode!=='plain')u.lang='es-ES';
       u.rate=clamp(S.settings.rate,.6,1.4);u.volume=clamp(S.settings.vol,0,1);u.pitch=1;
-      u.onstart=()=>{VO.started=true;VO.err='';vlog('inicio');const c=$('#cverr');if(c)c.textContent='';const e=$('#vstat');if(e)e.textContent=voiceStatus()};
+      u.onstart=()=>{VO.started=true;if(mode0==='auto'&&tr>0&&!o.queue){S.settings.vmode=mode;save()}VO.err='';vlog('inicio');const c=$('#cverr');if(c)c.textContent='';const e=$('#vstat');if(e)e.textContent=voiceStatus()};
       u.onend=()=>vlog('fin');
       u.onerror=ev=>{const er=ev&&ev.error;vlog('error:'+(er||'?'));if(er==='interrupted'||er==='canceled')return;voiceErr(er||'error')};
       UTT.push(u);if(UTT.length>8)UTT.shift();VO.started=false;vlog('speak('+mode+')');synth.speak(u);
-      if(!o.queue){clearTimeout(VO.wd);VO.wd=setTimeout(()=>{if(!VO.started&&!VO.err)voiceErr('sin-respuesta')},4500)}}catch(e){voiceErr(String(e&&e.message||e))}};
+      if(!o.queue){clearTimeout(VO.wd);VO.wd=setTimeout(()=>{if(VO.started||VO.err)return;if(mode0==='auto'&&mode!=='named'&&tr<2){vlog('reintento');speak(t,Object.assign({},o,{tr:tr+1,rec:false}))}else voiceErr('sin-respuesta')},tr<2&&mode0==='auto'?2200:4500)}}catch(e){voiceErr(String(e&&e.message||e))}};
   try{synth.resume&&synth.resume()}catch(e){}
   const busy=synth.speaking||synth.pending;
-  if(busy&&!o.queue){try{synth.cancel()}catch(e){}setTimeout(go,70)}else go();
+  if(busy&&!o.queue){try{synth.cancel()}catch(e){}setTimeout(go,150)}else go();
   return true}
 function stopSpeech(){try{hasVoice()&&speechSynthesis.cancel()}catch(e){}}
 const NUM=['','uno','dos','tres','cuatro','cinco'];

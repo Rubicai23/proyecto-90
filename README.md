@@ -6,7 +6,7 @@ App web de entrenamiento de 90 días (fuerza + portería de fútbol siete) en un
 - Abre `index.html` en el navegador. Los datos se guardan en `localStorage`; usa Más → Datos para exportar/importar una copia JSON.
 - No envía notificaciones: los recordatorios se gestionan fuera de la app.
 
-## Versión 2026.12.06-3 (asistente de voz) y 2026.12.06-2
+## Versión 2026.12.06-4 (asistente de voz) y 2026.12.06-2
 
 - Corrección de desbordes y zonas seguras del iPhone (selector de hora, «Mi porqué», navegación inferior).
 - Voz en español con gestor propio para Safari iOS: probar voz, velocidad, repetir, cuenta atrás de 5 s y errores visibles.
