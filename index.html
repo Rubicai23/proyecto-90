@@ -180,6 +180,7 @@ nav button{min-width:0;font-size:clamp(9.5px,2.9vw,11px);white-space:nowrap}
 @media (max-width:420px){.cb{gap:6px}.cb .ib{width:40px;height:40px;min-width:40px;border-radius:12px}}
 @media (max-width:359px){.cell small{display:none}.cal{grid-template-columns:28px repeat(7,1fr);gap:3px}.tro{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}}
 @media (max-height:640px){.fig svg{max-height:24dvh}.tm{font-size:clamp(48px,18vw,70px)}}
+.phs{display:flex;gap:6px;margin-bottom:6px}.phs span{flex:1;min-width:0;text-align:center;font-size:11px;font-weight:800;padding:6px 2px;border-radius:10px;background:var(--s2);color:var(--mu);border:1px solid var(--ln);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.phs .on{background:var(--gd);color:var(--g);border-color:rgba(45,255,122,.5)}.phs .dn{color:var(--g);opacity:.65}.phb{height:6px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -204,7 +205,7 @@ nav button{min-width:0;font-size:clamp(9.5px,2.9vw,11px);white-space:nowrap}
 <script>
 'use strict';
 /* ========= Utilidades y fechas (Europe/Madrid) ========= */
-const APP_VERSION='2026.12.06-4';
+const APP_VERSION='2026.12.07-1';
 const TZ='Europe/Madrid',START='2026-12-07',END='2027-03-06',TOTAL=90,KEY='proyecto90.v1';
 let clockOff=+window.__P90_OFF||0;
 const nowMs=()=>Date.now()+clockOff;
@@ -378,7 +379,7 @@ function buildSession(ds,o){o=o||{};const pl=planOf(ds),w=clampW(weekOf(dayNum(d
   const notes=[];if(auto)notes.push('Sesión adaptada por partido cercano: '+ai.txt.join(' · ')+'.');if(o.easy)notes.push('Versión adaptada activada.');
   let steps=[],title=pl.n,adapted=easy;
   if(pl.k==='fuerza'){
-    const p=strP(w);let rounds=o.rounds||p.rounds;if(w<=2)rounds=2;if(easy)rounds=2;
+    const p=strP(w);let rounds=o.rounds||p.rounds;if(easy)rounds=2;
     const f=easy?Math.max(6,Math.round(p.flex*.7)):p.flex,se=easy?Math.max(6,Math.round(p.sent*(auto?.5:.6))):p.sent,col=easy?Math.round(p.col*.7):p.col,neg=easy?2:p.neg;
     const dm=maxMet('dom')>=1&&w>=9;
     const domName=dm?'Dominadas completas (individuales)':(w>=5?'Negativas de dominada':'Dominadas asistidas o negativas');
@@ -393,15 +394,15 @@ function buildSession(ds,o){o=o||{};const pl=planOf(ds),w=clampW(weekOf(dayNum(d
       steps.push(T('Colgado en la barra',10,'hang',['Cuelga con hombros activos, sin encogerlos hacia las orejas.','Respira normal.'],{lead:3,blk:'Ronda única fácil',easyable:true}));
       title='Sesión mínima de fuerza';
     }else{
-      steps.push(T('Calentamiento',180,'warm',WARM_STR,{blk:'Calentamiento',say:'Calentamiento. Tres minutos.'}));
-      if(w>=7&&w<=8&&!easy)steps.push({k:'test',name:'Prueba: 1 dominada en fresco',fig:'dom',blk:'Prueba',ins:['Ahora que estás fresco, intenta UNA dominada completa.','Si no sale, no pasa nada: cuenta la intención y el control.','Si te sale, apunta el resultado.'],say:'Prueba de una dominada en fresco.'});
+      steps=steps.concat(warmSteps('fuerza'));
+      if(w>=7&&w<=8&&!easy)steps.push({ph:'Entrenamiento',k:'test',name:'Prueba: 1 dominada en fresco',fig:'dom',blk:'Prueba',ins:['Ahora que estás fresco, intenta UNA dominada completa.','Si no sale, no pasa nada: cuenta la intención y el control.','Si te sale, apunta el resultado.'],say:'Prueba de una dominada en fresco.'});
       for(let r=1;r<=rounds;r++){const b='Ronda '+r+'/'+rounds;
         steps.push(R(domName,domReps,'dom',domIns,{tempo:true,blk:b}));
         steps.push(R('Flexiones',f,'push',['Manos bajo los hombros, cuerpo recto de cabeza a talones.','Baja con control hasta casi rozar el suelo y empuja.','Rango del plan: 10-15. Deja 2 repeticiones en reserva.'],{blk:b}));
         steps.push(R('Sentadillas',se,'squat',['Pies a la anchura de hombros, peso en los talones.','Baja con la espalda recta y rodillas alineadas con los pies.','Rango del plan: 15-20.'],{blk:b}));
         steps.push(T('Colgado en la barra',col,'hang',['Cuelga con hombros activos, sin encogerlos.','Agarre firme, respira normal.','Rango del plan: 15-20 segundos.'],{lead:3,blk:b,easyable:true,say:'Colgado en la barra. '+col+' segundos.'}));
         if(r<rounds)steps.push(REST(rest,'Descansa entre rondas. Prepárate para la siguiente.'))}
-      title='Fuerza · '+rounds+' rondas'}
+      steps=steps.concat(coolSteps('fuerza'));title='Fuerza · '+rounds+' rondas'}
   }else if(pl.k==='portero'){
     const sP=easy?3:5,sa=easy?2:(w>=3?3:2),sr=easy?3:5,rep=easy?3:5,rf=easy?4:5;
     const fl=w>=3?'Pasos más fluidos: sin cruzar los pies y frenando en posición base.':'Pasos cortos, sin cruzar los pies, frena en posición base.';
@@ -412,13 +413,13 @@ function buildSession(ds,o){o=o||{};const pl=planOf(ds),w=clampW(weekOf(dayNum(d
       steps.push(T('Reflejos con pelota',30,'refl',['A 1-2 m de la pared, lanza la pelota de tenis suave y recoge el rebote.','Alterna manos.'],{lead:2,blk:'Reflejos'}));
       title='Sesión mínima de portero';
     }else{
-      steps.push(T('Calentamiento',240,'walk',['Camina rápido durante 4 minutos.','Moviliza tobillos y caderas.'],{blk:'Calentamiento',say:'Calentamiento. Cuatro minutos caminando rápido.'}));
+      steps=steps.concat(warmSteps('portero'));
       for(let i=1;i<=sP;i++){steps.push(T('Pasos laterales · '+i+'/'+sP,30,'lat',['Pon dos marcas a 1-2 m.','Rodillas flexionadas, peso ligeramente hacia delante, manos preparadas.',fl],{lead:2,blk:'1 · Posición y pasos laterales',say:'Pasos laterales, serie '+i+'.'}));if(i<sP)steps.push(REST(30,'30 segundos de pausa.'))}
       steps.push(REST(45,'Prepárate para saltar.'));
       for(let i=1;i<=sa;i++){steps.push(R('Saltos verticales · serie '+i+'/'+sa,rep,'jump',['Flexiona ligeramente caderas y rodillas.','Impulsa los brazos y salta.','Aterriza con ambos pies y amortigua.'+(w<=2?' Saltos suaves en estas semanas.':'')],{blk:'2 · Salto vertical'}));if(i<sa)steps.push(REST(50,'45-60 s de descanso.'))}
       steps.push(REST(30,'Pausa antes de los reflejos.'));
       for(let i=1;i<=sr;i++){steps.push(T('Reflejos con pelota · '+i+'/'+sr,30,'refl',['A 1-2 m de una pared despejada, lanza una pelota de tenis suavemente.','Recoge el rebote y alterna manos.','Aumenta dificultad solo si controlas.'+(w>=7?' Busca precisión en cada recepción.':'')],{lead:2,blk:'3 · Reflejos con pelota',say:'Reflejos, serie '+i+'.'}));if(i<sr)steps.push(REST(30,'30 segundos de pausa.'))}
-      steps.push(T('Marcha suave',120,'walk',['Camina suave 2 minutos para enfriar.','Evita tirarte al suelo en casa.'],{blk:'Vuelta a la calma'}));
+      steps=steps.concat(coolSteps('portero'));
       title='Portero'+(easy?' · adaptado':'')}
   }else if(pl.k==='cardio'){
     const J=w<=2?30:w<=4?45:w<=8?60:90,Wk=120-J;
@@ -428,17 +429,81 @@ function buildSession(ds,o){o=o||{};const pl=planOf(ds),w=clampW(weekOf(dayNum(d
       title='Sesión mínima de cardio';
     }else{
       const nI=easy?4:6,Jj=easy?Math.min(J,30):J,W2=120-Jj;
-      steps.push(T('Marcha rápida',180,'walk',['3 minutos caminando rápido.','Hombros relajados, pasos naturales.'],{blk:'Cardio',say:'Marcha rápida. Tres minutos.'}));
+      steps=steps.concat(warmSteps('cardio'));
       for(let i=1;i<=nI;i++){
         steps.push(T('Trote suave'+' · '+i+'/'+nI,Jj,'jog',['Ritmo cómodo: debes poder hablar en frases completas.','Sin esprints. Si el trote te agota, camina rápido.'],{blk:'Cardio · intervalo '+i+'/'+nI,say:'Trote suave. '+Jj+' segundos.'}));
         steps.push(T('Camina',W2,'walk',['Recupera caminando.','Respira por la nariz si puedes.'],{blk:'Cardio · intervalo '+i+'/'+nI,say:'Camina.'}))}
       steps.push(T('Marcha suave',180,'walk',['3 minutos caminando suave para bajar pulsaciones.'],{blk:'Cardio'}));
-      steps=steps.concat(mobSteps(2,25));
+      steps=steps.concat(coolSteps('cardio'));
       title='Cardio y movilidad'+(easy?' · adaptado':'')}
   }else if(pl.k==='libre'){
     steps.push(T('Paseo de 5 minutos',300,'walk',['Camina a ritmo cómodo. Cualquier movimiento cuenta.'],{blk:'Paseo libre'}));title='Paseo libre';
   }
+  if(mode!=='min')steps.forEach(x=>{if(!x.ph)x.ph='Entrenamiento'});
   return{type:pl.k,title,steps,adapted,notes,mode,w}}
+/* ========= v5: calentamiento, vuelta a la calma y fases ========= */
+const PH=['Calentamiento','Entrenamiento','Vuelta a la calma'];
+const BASE=()=>({h:[120,32],n:[120,44],hi:[120,82],eL:[112,62],hL:[110,80],eR:[128,62],hR:[130,80],kL:[114,106],fL:[112,130],kR:[126,106],fR:[128,130]});
+const mk=(o)=>Object.assign(BASE(),o);
+const PP=(o)=>{const b=mk(o);return P(b.h,b.n,b.hi,b.eL,b.hL,b.eR,b.hR,b.kL,b.fL,b.kR,b.fR)};
+FIG.armc={A:PP({eL:[100,46],hL:[80,46],eR:[140,46],hR:[160,46]}),B:PP({eL:[104,62],hL:[92,80],eR:[136,62],hR:[148,80]}),dur:1.4,props:FL};
+FIG.wrist={A:PP({eL:[106,66],hL:[112,50],eR:[134,66],hR:[128,50]}),B:PP({eL:[106,66],hL:[102,82],eR:[134,66],hR:[138,82]}),dur:1.2,props:FL};
+FIG.hipc={A:PP({hi:[110,82],eL:[98,64],hL:[102,80],eR:[142,64],hR:[120,80],kL:[108,106],kR:[124,106]}),B:PP({hi:[130,82],eL:[98,64],hL:[122,80],eR:[142,64],hR:[140,80],kL:[116,106],kR:[134,106]}),dur:2,props:FL};
+FIG.ankle={A:PP({eL:[100,64],hL:[112,80],eR:[140,64],hR:[128,80],kR:[128,102],fR:[138,120]}),B:PP({eL:[100,64],hL:[112,80],eR:[140,64],hR:[128,80],kR:[128,102],fR:[118,124]}),dur:1.4,props:FL};
+FIG.knee={A:PP({n:[120,48],h:[120,36],hi:[120,86],eL:[100,68],hL:[102,106],eR:[140,68],hR:[124,110],kL:[102,106],fL:[108,130],kR:[124,110],fR:[132,130]}),B:PP({n:[120,48],h:[120,36],hi:[120,86],eL:[100,68],hL:[116,110],eR:[140,68],hR:[138,106],kL:[116,110],fL:[108,130],kR:[138,106],fR:[132,130]}),dur:2.2,props:FL};
+FIG.wallpush={A:PP({h:[148,40],n:[152,52],hi:[122,90],eL:[172,58],hL:[194,62],eR:[172,56],hR:[194,60],kL:[116,110],fL:[110,130],kR:[120,110],fR:[114,130]}),B:PP({h:[170,50],n:[172,62],hi:[138,96],eL:[186,76],hL:[194,64],eR:[186,74],hR:[194,62],kL:[130,112],fL:[116,130],kR:[134,112],fR:[120,130]}),dur:2.4,props:FL+'<line x1="198" y1="10" x2="198" y2="132" stroke="#8b9d94" stroke-width="5" stroke-linecap="round"/>'};
+FIG.scap={A:PP({eL:[104,64],hL:[92,46],eR:[136,64],hR:[148,46]}),B:PP({eL:[106,32],hL:[94,10],eR:[134,32],hR:[146,10]}),dur:2.4,props:FL};
+FIG.chest={A:PP({eL:[110,64],hL:[116,84],eR:[130,64],hR:[124,84]}),B:PP({h:[120,30],eL:[102,58],hL:[110,76],eR:[138,58],hR:[130,76]}),dur:4,props:FL};
+FIG.lats={A:PP({eL:[112,26],hL:[120,8],eR:[128,26],hR:[120,8]}),B:PP({h:[132,34],n:[128,46],eL:[122,28],hL:[134,10],eR:[138,28],hR:[136,10]}),dur:4,props:FL};
+FIG.tri={A:PP({eR:[134,20],hR:[122,40],eL:[112,48],hL:[128,24]}),B:PP({eR:[132,16],hR:[120,44],eL:[112,46],hL:[126,20]}),dur:4,props:FL};
+FIG.quad={A:PP({eL:[94,60],hL:[78,60],eR:[142,66],hR:[134,92],kR:[128,108],fR:[134,92]}),B:PP({eL:[94,60],hL:[78,60],eR:[142,64],hR:[136,86],kR:[128,108],fR:[136,86]}),dur:4,props:FL+'<line x1="74" y1="14" x2="74" y2="132" stroke="#8b9d94" stroke-width="5" stroke-linecap="round"/>'};
+FIG.shs={A:PP({eR:[126,60],hR:[100,58],eL:[108,62],hL:[124,62]}),B:PP({eR:[124,58],hR:[94,56],eL:[106,60],hL:[120,60]}),dur:4,props:FL};
+/* constructor de pasos de calentamiento y vuelta a la calma */
+const PHS={Calentamiento:'Fase uno. Calentamiento. Cinco minutos.',Entrenamiento:'Fase dos. Entrenamiento principal.','Vuelta a la calma':'Fase tres. Vuelta a la calma y estiramientos. Sin rebotes y sin dolor.'};
+function phaseSteps(ph,list){const n=list.length;return list.map((x,i)=>{const s=T(x[0],x[1],x[2],x[3],{lead:ph==='Calentamiento'?2:3,ph,blk:ph+' · '+(i+1)+'/'+n,cue:x[4]});return s})}
+const PAIN='Si notas dolor (no solo tensión), para y salta este ejercicio.';
+function warmSteps(kind){
+ if(kind==='fuerza')return phaseSteps('Calentamiento',[
+  ['Marcha rápida o trote suave en el sitio',60,'walk',['Eleva las rodillas con ritmo cómodo.','Brazos sueltos, respira normal.','Sube poco a poco el ritmo.'],'Marcha rápida o trote suave en el sitio. Sube el ritmo poco a poco.'],
+  ['Círculos de brazos',30,'armc',['Brazos estirados a los lados.','15 segundos círculos grandes hacia delante y 15 hacia atrás.','Hombros relajados.'],'Círculos grandes con los brazos. Quince segundos hacia delante y quince hacia atrás.'],
+  ['Movilidad de muñecas',30,'wrist',['Junta las manos y gira las muñecas en círculos.','Cambia de sentido a mitad de tiempo.','Suave, sin forzar.'],'Gira las muñecas en círculos, y cambia de sentido a la mitad.'],
+  ['Movilidad de caderas',30,'hipc',['Manos en la cintura, pies a la anchura de hombros.','Dibuja círculos grandes con la cadera.','Cambia de sentido a mitad de tiempo.'],'Manos en la cintura. Círculos grandes con la cadera, y cambia de sentido a la mitad.'],
+  ['Movilidad de tobillos',30,'ankle',['Apoya una pierna y dibuja círculos con la punta del otro pie.','A mitad de tiempo cambia de pie.','Agárrate a algo si pierdes el equilibrio.'],'Círculos con la punta del pie. A mitad de tiempo, cambia de pie.'],
+  ['Sentadillas suaves',60,'squat',['Pies a la anchura de hombros, espalda recta.','Baja despacio hasta donde estés cómodo y sube.','Es calentamiento: sin prisa y sin llegar al límite.'],'Sentadillas suaves y controladas, sin prisa.'],
+  ['Flexiones contra la pared',30,'wallpush',['Manos en la pared a la altura del pecho, cuerpo recto.','Acerca el pecho a la pared y empuja para volver.','Ritmo lento y controlado.'],'Flexiones contra la pared, lentas y controladas.'],
+  ['Activación de hombros',30,'scap',['De pie, codos doblados con las manos arriba, forma de W.','Estira los brazos hacia arriba formando una Y y vuelve a la W.','Aprieta suave los omóplatos hacia atrás.'],'De la W a la Y con los brazos, apretando los omóplatos.']]);
+ if(kind==='portero')return phaseSteps('Calentamiento',[
+  ['Trote suave',60,'jog',['Trota en el sitio o por el espacio libre.','Ritmo cómodo, puedes hablar.'],'Trote suave. Ritmo cómodo.'],
+  ['Desplazamientos laterales suaves',60,'lat',['Rodillas algo flexionadas, peso hacia delante.','Pasos laterales sin cruzar los pies.','Suave: es calentamiento.'],'Desplazamientos laterales suaves, sin cruzar los pies.'],
+  ['Movilidad de hombros',30,'armc',['Círculos de brazos grandes y relajados.','15 segundos hacia delante y 15 hacia atrás.'],'Círculos de hombros. Quince segundos hacia delante y quince hacia atrás.'],
+  ['Movilidad de muñecas',30,'wrist',['Gira las muñecas en círculos.','Cambia de sentido a mitad de tiempo.','Importante para las manos del portero.'],'Gira las muñecas y cambia de sentido a la mitad.'],
+  ['Movilidad de caderas',30,'hipc',['Manos en la cintura.','Círculos grandes con la cadera.','Cambia de sentido a mitad de tiempo.'],'Círculos grandes con la cadera. Cambia de sentido a la mitad.'],
+  ['Movilidad de tobillos',30,'ankle',['Apoya una pierna y dibuja círculos con el otro pie.','Cambia de pie a mitad de tiempo.'],'Círculos con el pie. Cambia de pie a la mitad.'],
+  ['Pasos rápidos y pequeños',30,'jog',['Pasos muy cortos y rápidos sobre la punta del pie.','Rodillas ligeramente flexionadas.'],'Pasos rápidos y pequeños.'],
+  ['Pequeños saltos controlados',30,'jump',['Saltos bajitos y suaves.','Aterriza con las rodillas flexionadas, sin ruido.','Aún no es el momento de saltar fuerte.'],'Pequeños saltos controlados. Aterriza suave.']]);
+ return phaseSteps('Calentamiento',[
+  ['Caminata rápida',120,'walk',['Camina con paso rápido, hombros relajados.','Braceo natural y respiración tranquila.'],'Caminata rápida. Hombros relajados.'],
+  ['Movilidad de tobillos',30,'ankle',['Apoya una pierna y dibuja círculos con el otro pie.','Cambia de pie a mitad de tiempo.'],'Círculos con el pie. Cambia de pie a la mitad.'],
+  ['Movilidad de rodillas',30,'knee',['Pies juntos, rodillas un poco flexionadas y manos sobre ellas.','Dibuja círculos pequeños con las rodillas.','Cambia de sentido a mitad de tiempo.'],'Círculos pequeños con las rodillas. Cambia de sentido a la mitad.'],
+  ['Movilidad de caderas',60,'hipc',['Manos en la cintura.','Círculos grandes con la cadera.','Cambia de sentido a mitad de tiempo.'],'Círculos grandes con la cadera. Cambia de sentido a la mitad.'],
+  ['Trote suave o caminata cada vez más rápida',60,'jog',['Empieza suave y acelera poco a poco.','Si hoy estás cansado, mejor caminata rápida.'],'Trote suave o caminata cada vez más rápida.']]);
+}
+const SIDE=(base,fig,ins,cue,secs,ind)=>[[base+' · '+(ind||'pierna izquierda'),secs,fig,ins.concat(['Sin rebotes ni dolor.']),cue],[base+' · '+(ind==='brazo izquierdo'?'brazo derecho':'pierna derecha'),secs,fig,['Cambia de lado.','Misma postura, sin rebotes.'],'Cambia de lado.']];
+function coolSteps(kind){
+ const quad=SIDE('Cuádriceps','quad',['De pie, apóyate en una pared.','Lleva el talón hacia el glúteo y sujeta el pie.','Rodillas juntas, cadera adelante.'],'Cuádriceps. Talón al glúteo, rodillas juntas.',20);
+ const ham=SIDE('Isquiotibiales','ham',['Sentado, una pierna estirada y la otra doblada.','Inclina el tronco desde la cadera hacia el pie.','Espalda larga, tensión suave.'],'Isquiotibiales. Inclínate desde la cadera con la espalda larga.',20);
+ const calf=SIDE('Gemelos','calf',['Manos en la pared, una pierna atrás con la rodilla recta.','Talón atrás pegado al suelo.','Flexiona la rodilla delantera hasta notar tensión.'],'Gemelos. Talón atrás pegado al suelo.',20);
+ let L;
+ if(kind==='fuerza')L=[['Pectorales',25,'chest',['De pie, entrelaza las manos detrás de la espalda.','Estira los brazos hacia atrás y abajo, abre el pecho.','Hombros lejos de las orejas. Sin rebotes ni dolor.'],'Pectorales. Manos entrelazadas atrás, abre el pecho.']]
+  .concat(SIDE('Dorsales','lats',['De pie, entrelaza las manos por encima de la cabeza.','Inclínate hacia un lado, alargando el costado contrario.','Sin girar el tronco.'],'Dorsales. Brazos arriba e inclínate hacia el lado.',20,'lado izquierdo').map((x,i)=>i?[ 'Dorsales · lado derecho',x[1],x[2],x[3],x[4]]:x))
+  .concat(SIDE('Tríceps','tri',['Lleva un codo hacia arriba con la mano detrás de la cabeza.','Con la otra mano empuja suave el codo.','Cuello relajado.'],'Tríceps. Codo arriba, la otra mano empuja suave.',20,'brazo izquierdo'))
+  .concat(quad,ham,calf);
+ else L=quad.concat(ham,[['Aductores: mariposa',25,'fly',['Sentado, junta las plantas de los pies.','Deja caer las rodillas hacia fuera sin empujarlas.','Espalda larga. Sin rebotes ni dolor.'],'Aductores. Plantas juntas, rodillas hacia fuera.']],
+  SIDE('Flexores de cadera','hip',['Una rodilla en el suelo sobre una toalla, el otro pie delante.','Aprieta el glúteo de la pierna de atrás.','Pelvis adelante, sin arquear la espalda.'],'Flexores de cadera. Aprieta el glúteo y lleva la pelvis adelante.',20),calf,
+  SIDE('Hombros','shs',['De pie, lleva un brazo estirado cruzando el pecho.','Con el otro brazo tira suave del codo hacia ti.','Hombro abajo, sin rebotes.'],'Hombros. Brazo cruzado y tira suave del codo.',20,'brazo izquierdo'));
+ return phaseSteps('Vuelta a la calma',L);
+}
+const sessMins=s=>Math.round(s.steps.reduce((a,x)=>a+(x.dur?(x.dur+(x.lead||0)):(x.k==='reps'?40:20)),0)/60);
 /* ========= Audio (Web Audio) · compatible con Safari iOS ========= */
 let AC=null,MG=null;const AUD={err:''};
 const audioOK=()=>!!(window.AudioContext||window.webkitAudioContext);
@@ -447,7 +512,7 @@ function ensureAudio(){try{if(!AC){const A=window.AudioContext||window.webkitAud
   if(AC.state!=='running'&&AC.resume)AC.resume()}catch(e){AUD.err=String(e&&e.message||e)}}
 function setVol(v){S.settings.vol=clamp(v,0,1);if(MG)MG.gain.value=S.settings.vol}
 function tone(f,d,t0,type,g){if(!S.settings.sound||!AC||!MG)return;try{if(AC.state==='suspended'&&AC.resume)AC.resume();const o=AC.createOscillator(),gn=AC.createGain(),t=AC.currentTime+(t0||0);o.type=type||'sine';o.frequency.value=f;gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(g||.55,t+.012);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn);gn.connect(MG);o.start(t);o.stop(t+d+.03)}catch(e){}}
-const SND={start(){tone(660,.12,0);tone(990,.24,.13)},go(){tone(880,.14,0,'square',.3)},rest(){tone(620,.2,0,'triangle');tone(440,.34,.2,'triangle')},end(){[523,659,784,1046].forEach((f,i)=>tone(f,.3,i*.13))},tick(){tone(740,.07,0,'square',.25)}};
+const SND={start(){tone(660,.12,0);tone(990,.24,.13)},go(){tone(880,.14,0,'square',.3)},rest(){tone(620,.2,0,'triangle');tone(440,.34,.2,'triangle')},end(){[523,659,784,1046].forEach((f,i)=>tone(f,.3,i*.13))},tick(){tone(740,.07,0,'square',.25)},phase(){tone(523,.14,0);tone(784,.14,.15);tone(1046,.32,.3)}};
 const beep=(f,d)=>tone(f,d||.15);
 /* vibración: solo si el navegador la ofrece (Safari de iPhone no) */
 const canVib=()=>typeof navigator.vibrate==='function';
@@ -489,16 +554,17 @@ const exBase=n=>String(n).replace(/\s·.*$/,'');
 const spoken=n=>String(n).replace(/\s·\s*(?:serie\s*)?(\d+)\/(\d+)/,', serie $1 de $2').replace(/\s·\s*/g,', ');
 const roundTxt=b=>{const m=(b||'').match(/Ronda (\d+)\/(\d+)/);return m?'Ronda '+m[1]+' de '+m[2]+'.':''};
 const speechSecs=t=>Math.ceil(String(t).split(/\s+/).length/(2.4*clamp(S.settings.rate,.6,1.4)))+1;
-function buildScript(i,full){const s=C.steps[i],parts=[];
+function buildScript(i,full,all){const s=C.steps[i],parts=[];
   if(s.k==='rest'){parts.push('Descanso. '+s.dur+' segundos.');const nx=C.steps.slice(i+1).find(x=>x.k!=='rest');if(nx)parts.push('Siguiente: '+spoken(exBase(nx.name))+'.');return parts.join(' ')}
   if(s.k==='test')return'Prueba. '+(s.ins||[]).join(' ');
   const prev=C.steps.slice(0,i).reverse().find(x=>x.k!=='rest'),base=exBase(s.name);
+  if(s.ph&&PHS[s.ph]&&(!prev||prev.ph!==s.ph))parts.push(PHS[s.ph]);
   if(prev&&exBase(prev.name)!==base)parts.push('Cambio de ejercicio.');
   const rt=roundTxt(s.blk);if(rt)parts.push(rt);
   parts.push(spoken(s.name)+'.');
   if(s.k==='reps')parts.push(s.reps+' repeticiones.');
   if(s.k==='timed')parts.push(s.dur+' segundos.');
-  if(full&&s.ins)parts.push(s.ins.join(' '));
+  if(full&&s.cue&&!all){const bl=base.toLowerCase();parts.push(s.cue.toLowerCase().startsWith(bl)?s.cue.slice(base.length).replace(/^[\s.]+/,''):s.cue)}else if(full&&s.ins)parts.push(s.ins.join(' '));
   if(s.k==='reps')parts.push('Cuando termines, pulsa hecho.');
   if(s.k==='timed'&&s.lead)parts.push('Prepárate.');
   return parts.join(' ')}
@@ -510,15 +576,15 @@ function openPre(ds,practice){const w=clampW(weekOf(dayNum(practice?START:ds)));
   PRE={ds:practice?START:ds,practice:!!practice,easy:false,rounds:w<=2?2:3,rest:S.settings.rest,ener:null,moti:null};renderPre()}
 function renderPre(){const d=PRE.ds,pl=planOf(d),w=clampW(weekOf(dayNum(d))),ai=adaptInfo(d);
   const sess=buildSession(d,{easy:PRE.easy,rounds:PRE.rounds,rest:PRE.rest,practice:PRE.practice});
-  const mins=Math.round(sess.steps.reduce((a,s)=>a+(s.dur?(s.dur+(s.lead||0)):(s.k==='reps'?25:20)),0)/60);
+  const mins=sessMins(sess);
   let h='<div class="grab"></div><h2 class="disp" style="font-size:clamp(20px,6.4vw,24px)">'+pl.ic+' '+esc(sess.title)+'</h2><p class="mu sm" style="margin:4px 0 10px">'+(PRE.practice?'MODO PRUEBA (no suma puntos) · ':'')+'Aprox. '+mins+' min · '+sess.steps.length+' pasos</p>';
   if(w<=2)h+='<div class="banner"><b>Fase de adaptación (semanas 1-2)</b>Primero técnica, luego intensidad. Deja siempre 2 repeticiones en reserva.</div>';
   if(ai.auto&&!PRE.practice)h+='<div class="banner warn"><b>Sesión adaptada automáticamente</b>'+esc(ai.txt.join(' · '))+'. Menos carga para llegar fresco o recuperarte.</div>';
-  h+='<button class="btn bad" data-act="pre-sick" style="margin-bottom:10px">Tengo dolor, mareo, fiebre o estoy lesionado</button>';
+  h+='<button class="btn bad" data-act="pre-sick" style="margin-bottom:10px">Tengo dolor, mareo, fiebre o estoy lesionado</button>';h+='<p class="mu sm" style="margin:-2px 0 10px">Calentamiento y estiramientos: suaves, sin rebotes. Si algo duele (no solo tensión), salta ese ejercicio con «Completar ›».</p>';
   h+='<label class="f">Energía ahora (opcional)</label><div class="rate" data-rate="ener">'+[1,2,3,4,5].map(i=>'<button data-v="'+i+'" class="'+(PRE.ener==i?'on':'')+'">'+i+'</button>').join('')+'</div>';
   h+='<label class="f">Motivación ahora (opcional)</label><div class="rate" data-rate="moti">'+[1,2,3,4,5].map(i=>'<button data-v="'+i+'" class="'+(PRE.moti==i?'on':'')+'">'+i+'</button>').join('')+'</div>';
   h+='<div class="tg"><div><b>Versión adaptada</b><div class="mu sm">Para días de cansancio o poca energía</div></div><button class="sw'+((PRE.easy||ai.auto)?' on':'')+'" data-act="pre-easy" aria-label="Versión adaptada"></button></div>';
-  if(pl.k==='fuerza'&&!(PRE.easy||ai.auto)){h+='<label class="f">Rondas'+(w<=2?' (semanas 1-2: 2 rondas)':' (pasa a 3 si recuperas bien)')+'</label><div class="seg">'+[2,3].map(r=>'<button data-act="pre-rounds" data-v="'+r+'" class="'+(PRE.rounds==r?'on':'')+'"'+(w<=2&&r==3?' style="opacity:.35;pointer-events:none"':'')+'>'+r+' rondas</button>').join('')+'</div>';
+  if(pl.k==='fuerza'&&!(PRE.easy||ai.auto)){h+='<label class="f">Rondas'+(w<=2?' (semanas 1-2: 2 rondas recomendadas; sube a 3 solo si recuperas bien)':' (pasa a 3 si recuperas bien)')+'</label><div class="seg">'+[2,3].map(r=>'<button data-act="pre-rounds" data-v="'+r+'" class="'+(PRE.rounds==r?'on':'')+'"'+''+'>'+r+' rondas</button>').join('')+'</div>';
     h+='<label class="f">Descanso entre rondas</label><div class="seg">'+[60,75,90].map(r=>'<button data-act="pre-rest" data-v="'+r+'" class="'+(PRE.rest==r?'on':'')+'">'+r+' s</button>').join('')+'</div>'}
   h+='<div class="tg"><span>Avisos sonoros</span><button class="sw'+(S.settings.sound?' on':'')+'" data-act="set-sound" aria-label="Avisos sonoros"></button></div>';
   if(hasVoice())h+='<div class="tg"><span>Instrucciones por voz</span><button class="sw'+(S.settings.voice?' on':'')+'" data-act="set-voice" aria-label="Voz"></button></div>';
@@ -554,8 +620,10 @@ function startStep(i,silent){C.i=i;const s=C.steps[i];C.paused=false;C.cd=-1;C.t
   if(s.k==='timed'||s.k==='rest')C.endAt=Date.now()+((s.dur||0)+C.leadSecs)*1000;
   renderCoach();
   if(!silent){if(i===0)C.script='Empezamos. '+C.script;speak(C.script);
-    if(s.k==='rest')SND.rest();else if(s.k==='timed'&&!C.leadSecs)SND.start();else SND.go()}
+    const pv=C.steps[i-1];if(s.ph&&(!pv||pv.ph!==s.ph))SND.phase();else if(s.k==='rest')SND.rest();else if(s.k==='timed'&&!C.leadSecs)SND.start();else SND.go()}
   saveSess()}
+function phaseBar(s){if(!s.ph)return'';const ix=PH.indexOf(s.ph),idx=C.steps.map((x,j)=>j).filter(j=>C.steps[j].ph===s.ph),pos=idx.indexOf(C.i),pct=Math.round(100*pos/idx.length);
+  return'<div class="phs">'+['1 · Calentar','2 · Entrenar','3 · Calma'].map((t,j)=>'<span class="'+(j===ix?'on':j<ix?'dn':'')+'">'+(j<ix?'✓ ':'')+t+'</span>').join('')+'</div><div class="bar phb"><i style="width:'+pct+'%"></i></div>'}
 function renderCoach(){const s=C.steps[C.i],n=C.steps.length;
   let ctl='';
   if(s.k==='reps')ctl='<button class="btn" data-act="c-pause">⏸ Pausa</button><button class="btn pri" data-act="c-next" style="font-size:22px">HECHO ✓</button>';
@@ -568,10 +636,10 @@ function renderCoach(){const s=C.steps[C.i],n=C.steps.length;
   else mid='<div class="tm num'+(s.k==='rest'?' rest':'')+'" id="tm">00:00</div><div id="tmsub" class="mu sm" style="text-align:center;margin-top:-4px;min-height:18px"></div>';
   const vOn=hasVoice()&&S.settings.voice;
   $('#coach').innerHTML='<div class="wr" style="position:relative"><div class="cb"><button class="ib" data-act="c-quit" aria-label="Salir">✕</button><div class="pb" style="flex:1"><div class="bar"><i style="width:'+Math.round(100*C.i/n)+'%"></i></div></div><span class="mu sm num">'+(C.i+1)+'/'+n+'</span><button class="ib'+(S.settings.sound?'':' off')+'" data-act="c-sound" aria-label="Sonido">🔔</button>'+(hasVoice()?'<button class="ib'+(vOn?'':' off')+'" data-act="c-voice" aria-label="Voz">🗣</button>':'')+(vOn?'<button class="ib" data-act="c-repeat" aria-label="Repetir instrucción">🔁</button>':'')+'</div>'+
-   '<div class="row wrap"><span class="chip g">'+esc(s.blk||C.sess.title)+'</span>'+(C.adapted?'<span class="chip">Adaptada</span>':'')+(C.opt.practice?'<span class="chip">Prueba</span>':'')+'</div><div id="cverr" class="sm" style="color:#ff9aa6;min-height:0">'+(VO.err&&vOn?'🗣 '+esc(VO.err):'')+'</div>'+
+   phaseBar(s)+'<div class="row wrap"><span class="chip g">'+esc(s.blk||C.sess.title)+'</span>'+(C.adapted?'<span class="chip">Adaptada</span>':'')+(C.opt.practice?'<span class="chip">Prueba</span>':'')+'</div><div id="cverr" class="sm" style="color:#ff9aa6;min-height:0">'+(VO.err&&vOn?'🗣 '+esc(VO.err):'')+'</div>'+
    '<h1 class="cname disp">'+esc(s.name)+'</h1><div class="fig">'+svgFig(s.fig)+'</div>'+mid+
    '<ul class="ins">'+(s.ins||[]).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+
-   '<div class="ctrl">'+ctl+'<div class="full row">'+(C.i>0?'<button class="btn ghost sm" data-act="c-prev" style="flex:1">‹ Anterior</button>':'')+easyBtn+'</div></div>'+(C.paused?'<div class="paused" data-act="c-pause">⏸ PAUSA<br><span style="font-size:15px;font-style:normal;color:var(--tx);font-weight:600">toca para continuar</span></div>':'')+'</div>';
+   '<div class="ctrl">'+ctl+'<div class="full row">'+(C.i>0?'<button class="btn ghost sm" data-act="c-prev" style="flex:1">‹ Anterior</button>':'')+'<button class="btn ghost sm" data-act="c-redo" style="flex:1">↺ Repetir</button>'+easyBtn+'</div></div>'+(C.paused?'<div class="paused" data-act="c-pause">⏸ PAUSA<br><span style="font-size:15px;font-style:normal;color:var(--tx);font-weight:600">toca para continuar</span></div>':'')+'</div>';
   tick(true)}
 function tick(force){if(!C||C.done)return;const t=Date.now(),s=C.steps[C.i];if(!s)return;
   if(!C.paused)C.active+=Math.min(2,(t-C.last)/1000);C.last=t;
@@ -597,7 +665,8 @@ function coachAct(a,el){if(!C)return;const s=C.steps[C.i];
   else if(a==='c-easy'){C.adapted=true;for(let j=C.i;j<C.steps.length;j++){const x=C.steps[j];if(x.fig===s.fig){if(x.k==='reps'){x.reps=Math.max(2,Math.round(x.reps*.7));C.ovr[j]={reps:x.reps}}else if(x.easyable){x.dur=Math.max(8,Math.round(x.dur*.7));C.ovr[j]={dur:x.dur};if(j===C.i&&!C.paused)C.endAt=Date.now()+(x.dur+(C.leadSecs||0))*1000}}}toast('Dificultad reducida para este ejercicio.');renderCoach();saveSess()}
   else if(a==='c-sound'){S.settings.sound=!S.settings.sound;save();renderCoach()}
   else if(a==='c-voice'){S.settings.voice=!S.settings.voice;save();if(S.settings.voice){ensureAudio();speak('Voz activada. '+buildScript(C.i,true))}else stopSpeech();renderCoach()}
-  else if(a==='c-repeat'){speak(buildScript(C.i,true),{force:true})}
+  else if(a==='c-repeat'){speak(buildScript(C.i,true,true),{force:true})}
+  else if(a==='c-redo'){startStep(C.i)}
   else if(a==='c-test1'){const cur=(S.metrics[C.ds]||{}).dom||0;if(!C.opt.practice)saveMetrics(C.ds,{dom:Math.max(1,cur)});toast('¡Dominada registrada!');advance()}
   else if(a==='c-test0')advance();
   else if(a==='c-quit')quitFlow()}
@@ -667,9 +736,10 @@ function confetti(){if(RM)return;const cv=$('#cv'),W=cv.width=innerWidth,H=cv.he
 
 /* ========= Pantalla HOY ========= */
 const doneTxt={full:'Entrenamiento completo · +10 XP',adapted:'Entrenamiento adaptado · +7 XP',min:'Sesión mínima de 5 min · +5 XP',match:'Partido jugado',rest:'Descanso justificado (tu racha sigue)',free:'Actividad libre registrada'};
-function outline(s){if(s.type==='fuerza'){const r1=s.steps.filter(x=>x.blk&&/^Ronda 1\//.test(x.blk));const nr=s.steps.filter(x=>x.k==='rest').length+1;
-    return['Calentamiento 3 min',nr+' rondas de:'].concat(r1.map(x=>'· '+x.name+(x.k==='reps'?' × '+x.reps:' · '+x.dur+' s')),['Descanso 60-90 s entre rondas'])}
-  const seen=[];s.steps.forEach(x=>{const b=x.blk||'';if(b&&!seen.includes(b)&&!/^Cardio ·/.test(b))seen.push(b)});return seen.map(b=>'· '+b)}
+function outline(s){const hasP=s.steps.some(x=>x.ph==='Calentamiento'),H=hasP?['① Calentamiento · 5 min (movilidad y activación)']:[],T3=hasP?['③ Vuelta a la calma · estiramientos 4-5 min']:[];
+  if(s.type==='fuerza'){const r1=s.steps.filter(x=>x.blk&&/^Ronda 1\//.test(x.blk));const nr=s.steps.filter(x=>x.k==='rest').length+1;
+    return H.concat(['② '+nr+' rondas de:'],r1.map(x=>'· '+x.name+(x.k==='reps'?' × '+x.reps:' · '+x.dur+' s')),['Descanso 60-90 s entre rondas'],T3)}
+  const seen=[];s.steps.forEach(x=>{const b=x.blk||'';if(b&&x.ph==='Entrenamiento'&&!seen.includes(b)&&!/^Cardio ·/.test(b))seen.push(b)});return H.concat(seen.map(b=>'② '+b),T3)}
 function testDue(n){if(n<1||n>TOTAL)return null;const t=todayStr();const keys=['flex','dom','recep','salto','flexi'];
   const has=(a,b)=>Object.keys(S.metrics).some(d=>{const k=dayNum(d);return k>=a&&k<=b&&keys.some(f=>S.metrics[d][f]!=null)});
   if(n<=7&&!has(1,7))return'Test inicial de marcas (punto de partida)';
@@ -701,7 +771,7 @@ function renderHoy(){
   /* tarjeta de hoy */
   const ref=infoOK?t:START;const sess=buildSession(ref,{practice:!infoOK});
   const pl0=infoOK?pl:planOf(START);
-  h+='<div class="card"><div class="row sp" style="margin-bottom:6px"><span class="chip g">'+pl0.ic+' '+(infoOK?DN[wd]:'Lunes · día 1')+'</span>'+(pl0.min?'<span class="chip">'+pl0.min+' min</span>':'')+'</div>';
+  h+='<div class="card"><div class="row sp" style="margin-bottom:6px"><span class="chip g">'+pl0.ic+' '+(infoOK?DN[wd]:'Lunes · día 1')+'</span>'+(pl0.min?'<span class="chip">≈ '+sessMins(sess)+' min con calentamiento y estiramientos</span>':'')+'</div>';
   h+='<h2 class="disp" style="font-size:24px;margin-bottom:6px">'+esc(infoOK?pl.n:planOf(START).n)+'</h2>';
   if(infoOK&&(pl.k==='fuerza'||pl.k==='portero'||pl.k==='cardio'))h+='<div class="mu sm" style="line-height:1.6">'+outline(sess).map(esc).join('<br>')+'</div>';
   if(!infoOK&&n<1)h+='<div class="mu sm" style="line-height:1.6">'+outline(sess).map(esc).join('<br>')+'</div>';

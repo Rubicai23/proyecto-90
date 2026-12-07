@@ -15,3 +15,9 @@ App web de entrenamiento de 90 días (fuerza + portería de fútbol siete) en un
 - Pantalla activa durante el entreno (Screen Wake Lock) cuando existe, recuperada al volver.
 - Entrenamiento guardado automáticamente: se puede reanudar tras cerrar la app.
 - Aviso de versión nueva sin tocar los datos locales. Punto de restauración: rama `backup-v1-2026-12-06`.
+
+
+### v2026.12.07-1
+- Cada sesión tiene 3 fases: calentamiento (5 min), entrenamiento principal y vuelta a la calma (4-5 min de estiramientos), con figuras SVG, voz, temporizador, pausa, repetir y barra de progreso por fase.
+- Duración estimada actualizada (incluye calentamiento y estiramientos). En semanas 1-2, 2 rondas por defecto; se puede subir a 3.
+- Los datos guardados no cambian de formato.
