@@ -32,3 +32,11 @@ App web de entrenamiento de 90 días (fuerza + portería de fútbol siete) en un
 - Informe del domingo ampliado con medias de hábitos, posibles relaciones (solo con datos reales) y recomendaciones.
 - Recordatorios: archivo `recordatorios-habitos.ics` para Calendario y pasos para Recordatorios/Siri (07:00, 11:00 L-V, 16:00, 22:15).
 - Almacenamiento: los hábitos van en una clave aparte (`proyecto90.habits`); `proyecto90.v1` no cambia de formato. La copia JSON incluye ambos.
+
+### v2026.12.07-3 · Merienda después de entrenar
+- Horario: 15:15 almuerzo · 16:00 agua antes de entrenar · 17:00 entreno · 18:00 agua y merienda de recuperación · 21:00 cena. Ya no se recomienda merendar antes de entrenar.
+- Recordatorios: 16:00 pasa a «Beber agua antes de entrenar» y se añade 18:00 «Beber agua y merendar después de entrenar» (`recordatorios-habitos.ics` actualizado).
+- Al terminar el entrenamiento (y en Hoy hasta las 21:00) aparece «Después de entrenar»: agua y 2-3 ideas de merienda.
+- Catálogo sin leche como bebida, con nuevas meriendas de recuperación y desayunos sin báscula.
+- Ajuste «Alimentos que no me gustan» en Hábitos → Comida: oculta las ideas que los llevan (leche marcada por defecto).
+- Datos: solo se añaden campos nuevos a `proyecto90.habits`; entrenos, XP y logros no cambian.
