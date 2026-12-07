@@ -182,10 +182,28 @@ nav button{min-width:0;font-size:clamp(9.5px,2.9vw,11px);white-space:nowrap}
 @media (max-height:640px){.fig svg{max-height:24dvh}.tm{font-size:clamp(48px,18vw,70px)}}
 .phs{display:flex;gap:6px;margin-bottom:6px}.phs span{flex:1;min-width:0;text-align:center;font-size:11px;font-weight:800;padding:6px 2px;border-radius:10px;background:var(--s2);color:var(--mu);border:1px solid var(--ln);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.phs .on{background:var(--gd);color:var(--g);border-color:rgba(45,255,122,.5)}.phs .dn{color:var(--g);opacity:.65}.phb{height:6px;margin-bottom:8px}
 </style>
+<style>
+/* ===== v6: hábitos ===== */
+.qg{display:grid;gap:8px}.q4{grid-template-columns:repeat(4,1fr)}.q3{grid-template-columns:repeat(3,1fr)}
+.qg button{min-height:52px;min-width:0;border-radius:14px;background:var(--s2);border:1px solid var(--ln);font-weight:800;font-size:clamp(14px,4.2vw,16px);padding:4px 2px}
+.qg button.on{background:var(--g);color:#04130a;border-color:var(--g)}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.big3>*{min-width:0}.big3 .btn{min-height:78px;flex-direction:column;gap:2px;font-size:clamp(18px,5.6vw,22px);font-style:italic;font-weight:900;padding:10px 4px}.big3 .btn small{font-size:11px;font-weight:700;font-style:normal;opacity:.75}
+details.dt{margin-top:10px;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--s2)}details.dt summary{font-weight:700;font-size:14px;color:var(--g);cursor:pointer;padding:4px 0;list-style-position:inside}
+.wbig{font-size:clamp(40px,13vw,56px);font-weight:900;font-style:italic;line-height:1}
+.hq4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.hq4 span{min-width:0;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:8px 2px;text-align:center;font-size:16px}.hq4 b{display:block;font-size:clamp(12px,3.7vw,15px);margin-top:2px;white-space:nowrap}
+.tl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:15px}.tl>div:last-child{border-bottom:0}.tl b{color:var(--g);width:48px;flex:none}
+.stp{display:flex;align-items:center;gap:10px}.stp .btn{width:58px;flex:none;font-size:22px}.stp b{flex:1;text-align:center;font-size:22px;font-style:italic}
+.seg4 button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:clamp(11px,3.3vw,13.5px);padding:7px 2px}.seg4 button span{font-size:17px;line-height:1.1}
+.food{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}.food:last-of-type{border-bottom:0}.food .fi{font-size:24px;width:46px;text-align:center;flex:none}.food>div{min-width:0}
+.remr{display:grid;grid-template-columns:auto minmax(0,1fr) 120px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}.remr .in{min-height:46px}
+nav button{font-size:clamp(8.5px,2.55vw,11px)}nav button svg{width:23px;height:23px}
+a.btn{color:inherit}a.btn.pri{color:#04130a}
+</style>
 </head>
 <body>
 <div id="app">
   <section class="view on" id="v-hoy"></section>
+  <section class="view" id="v-hab"></section>
   <section class="view" id="v-cal"></section>
   <section class="view" id="v-pro"></section>
   <section class="view" id="v-log"></section>
@@ -193,6 +211,7 @@ nav button{min-width:0;font-size:clamp(9.5px,2.9vw,11px);white-space:nowrap}
 </div>
 <nav aria-label="Navegación"><div class="in">
   <button data-tab="hoy" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Hoy</button>
+  <button data-tab="hab"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.6 6 11.2A6 6 0 016 14.2C6 9.6 12 3 12 3z"/><path d="M9.5 15a2.5 2.5 0 002.5 2.5"/></svg>Hábitos</button>
   <button data-tab="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Calendario</button>
   <button data-tab="pro"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/></svg>Progreso</button>
   <button data-tab="log"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4v2a4 4 0 004 4M16 6h4v2a4 4 0 01-4 4M12 14v4M8 21h8"/></svg>Logros</button>
@@ -205,7 +224,7 @@ nav button{min-width:0;font-size:clamp(9.5px,2.9vw,11px);white-space:nowrap}
 <script>
 'use strict';
 /* ========= Utilidades y fechas (Europe/Madrid) ========= */
-const APP_VERSION='2026.12.07-1';
+const APP_VERSION='2026.12.07-2';
 const TZ='Europe/Madrid',START='2026-12-07',END='2027-03-06',TOTAL=90,KEY='proyecto90.v1';
 let clockOff=+window.__P90_OFF||0;
 const nowMs=()=>Date.now()+clockOff;
@@ -324,7 +343,7 @@ const ACH=[
  {id:'wk',ic:'🎯',n:'Semana perfecta',d:'Cumple 5 sesiones en una semana.',ok:()=>{for(let w=1;w<=13;w++)if(weekDone(w)>=5)return true;return false},pr:()=>null},
  {id:'b60',ic:'🚧',n:'Superar la barrera de los 60 días',d:'Llega al día 61 sin abandonar (con actividad en los últimos 7 días).',ok:()=>{const t=todayStr();if(dayNum(t)<61)return false;for(let i=0;i<7;i++){const d=addD(t,-i);if(S.logs[d]&&S.logs[d].st!=='rest')return true}return false},pr:()=>[clamp(dayNum(todayStr()),0,61),61]},
  {id:'d90',ic:'🏆',n:'Completar los 90 días',d:'Llega al día 90 y cierra el reto.',ok:()=>!!S.finished,pr:()=>[clamp(dayNum(todayStr()),0,90),90]}];
-function checkAch(){const out=[];const t=todayStr();ACH.forEach(a=>{if(!S.ach[a.id]&&a.ok()){S.ach[a.id]=t;out.push(a)}});if(out.length)save();return out}
+function checkAch(){const out=[];const t=todayStr();ACH.forEach(a=>{if(!S.ach[a.id]&&a.ok()){S.ach[a.id]=t;out.push(a)}});if(out.length)save();return out.concat(checkHabAch())}
 /* ========= Ilustraciones SVG animadas (figura de palitos) ========= */
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const P=(h,n,hi,eL,hL,eR,hR,kL,fL,kR,fR)=>({h,n,hi,eL,hL,eR,hR,kL,fL,kR,fR});
@@ -768,6 +787,7 @@ function renderHoy(){
   const td=infoOK?testDue(n):null;if(td)h+='<div class="banner"><b>'+td+'</b>Apunta flexiones, dominadas, recepciones, salto y flexibilidad.<div style="margin-top:8px"><button class="btn sm" data-act="go-reg">Registrar marcas</button></div></div>';
   const lastX=S.lastExport?Math.floor((nowMs()-S.lastExport)/864e5):null;
   if(infoOK&&n>=7&&(lastX===null||lastX>=14)&&wd===6)h+='<div class="banner"><b>Copia de seguridad</b>Hoy es domingo: exporta tus datos (Más → Datos) para no perder tu progreso.</div>';
+  h+=habHoyCard(t,infoOK&&pl.min>0&&!DONE.includes(info.state)&&info.state!=='rest'&&info.state!=='matchPlanned');
   /* tarjeta de hoy */
   const ref=infoOK?t:START;const sess=buildSession(ref,{practice:!infoOK});
   const pl0=infoOK?pl:planOf(START);
@@ -799,8 +819,6 @@ function renderHoy(){
   if(infoOK&&wd===6)h+='<div class="card glow"><h3>Domingo · evaluación semanal</h3><p class="sm mu" style="margin-bottom:10px">Tu resumen automático de la semana '+w+'.</p><button class="btn pri" data-act="week-rep" data-w="'+w+'">Abrir informe</button></div>';
   if(infoOK&&[30,60,90].includes(n))h+='<div class="card glow"><h3>Evaluación del día '+n+'</h3><button class="btn pri" data-act="eval" data-n="'+n+'">Abrir evaluación</button></div>';
   if(infoOK&&n>=TOTAL&&!S.finished)h+='<div class="card glow" style="text-align:center"><h3>Día 90</h3><p class="mu sm" style="margin-bottom:10px">Si has llegado hasta aquí, ciérralo.</p><button class="btn pri" data-act="finish">🏆 Cerrar el reto</button></div>';
-  /* check-in */
-  if(infoOK){const mt=S.metrics[t]||{};h+='<div class="card"><h3>Check-in rápido'+(n>=50&&n<=70?' · zona crítica':'')+'</h3><label class="f" style="margin-top:0">Energía hoy</label><div class="rate" data-rate="ci-ener">'+[1,2,3,4,5].map(i=>'<button data-v="'+i+'" class="'+(mt.ener==i?'on':'')+'">'+i+'</button>').join('')+'</div><label class="f">Motivación hoy</label><div class="rate" data-rate="ci-moti">'+[1,2,3,4,5].map(i=>'<button data-v="'+i+'" class="'+(mt.moti==i?'on':'')+'">'+i+'</button>').join('')+'</div></div>'}
   /* estadísticas */
   const wDone=infoOK?weekDone(w):0;
   h+='<div class="grid3" style="margin-bottom:12px"><div class="tile"><div class="v num">'+st.cur+'🔥</div><div class="l">Racha</div></div><div class="tile"><div class="v num">'+st.best+'</div><div class="l">Récord</div></div><div class="tile"><div class="v num g">'+xp+'</div><div class="l">XP</div></div><div class="tile"><div class="v">'+lv.ic+'</div><div class="l">'+lv.name+'</div></div><div class="tile"><div class="v num">'+(cp.pct===null?'—':cp.pct+'%')+'</div><div class="l">Cumplimiento</div></div><div class="tile"><div class="v num">'+wDone+'/5</div><div class="l">Esta semana</div></div></div>';
@@ -939,6 +957,7 @@ function weekReport(w){const days=weekDays(w),a=(w-1)*7+1,b=Math.min(w*7,TOTAL),
    '<div class="grid3" style="margin-bottom:10px"><div class="tile"><div class="v num">'+weekDone(w)+'/5</div><div class="l">Sesiones</div></div><div class="tile"><div class="v num">'+(c.pct===null?'—':c.pct+'%')+'</div><div class="l">Cumplimiento</div></div><div class="tile"><div class="v num g">+'+xp+'</div><div class="l">XP'+(weekDone(w)>=5?' (incl. 20 bonus)':'')+'</div></div></div>'+
    '<div class="card"><h3>Sesiones</h3><div class="sm">Completas: <b>'+cnt.full+'</b> · Adaptadas: <b>'+cnt.adapted+'</b> · Mínimas: <b>'+cnt.min+'</b> · Partidos: <b>'+cnt.match+'</b> · Descansos justificados: <b>'+cnt.rest+'</b>'+(miss.length?'<br>No realizados: '+miss.join(', '):'')+'</div></div>'+
    '<div class="card"><h3>Evolución física y deportiva</h3><div class="sm" style="line-height:1.7">'+(ev.length?ev.map(esc).join('<br>'):'No registraste medidas esta semana. Sin datos, sin conclusiones: anótalas en Progreso → Registrar.')+'</div></div>'+
+   habWeek(days)+
    '<div class="card"><h3>Objetivos para la próxima semana</h3><ul class="pl sm">'+obj.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div class="card glow"><p class="msg">'+esc(msg)+'</p></div><button class="btn ghost" data-act="close-sheet">Cerrar</button>'}
 function evalSheet(n){const dn=dateOfDay(n),t=todayStr(),to=Math.min(n,dayNum(t));const c=compliance(1,to);
   let full=0,ad=0,mi=0,ma=0,re=0;for(let i=1;i<=to;i++){const l=S.logs[dateOfDay(i)];if(!l)continue;if(l.st==='full')full++;if(l.st==='adapted')ad++;if(l.st==='min')mi++;if(l.st==='match')ma++;if(l.st==='rest')re++}
@@ -964,12 +983,13 @@ function renderInformes(){const t=todayStr(),n=dayNum(t),cw=n<1?0:weekOf(clamp(n
 function renderLog(){const xp=totalXP(),lv=levelOf(xp);let h='<div class="top"><div class="logo disp">LO<b>GROS</b></div><span class="chip g">'+Object.keys(S.ach).length+'/'+ACH.length+'</span></div>';
   h+='<div class="card glow" style="text-align:center"><div style="font-size:54px">'+lv.ic+'</div><h2 class="disp" style="font-size:28px">'+lv.name+'</h2><div class="mu sm num">'+xp+' XP'+(lv.next?' · faltan '+(lv.next-xp)+' para '+lv.nextName:'')+'</div><div class="bar" style="margin-top:10px"><i style="width:'+(lv.next?clamp(100*(xp-lv.base)/(lv.next-lv.base),0,100):100)+'%"></i></div></div>';
   h+='<div class="tro">'+ACH.map(a=>'<button class="tr'+(S.ach[a.id]?' on':'')+'" data-act="trophy" data-id="'+a.id+'"><span class="ic">'+a.ic+'</span><b>'+a.n+'</b><span>'+(S.ach[a.id]?fmtD(S.ach[a.id]):'🔒 bloqueado')+'</span></button>').join('')+'</div>';
+  h+='<div class="card" style="margin-top:12px"><h3>Constancia en hábitos · sin XP</h3><p class="mu sm">Premian prestar atención, no beber más, comer menos ni dormir de más. Los días sin registrar no restan.</p></div><div class="tro">'+HACH.map(a=>'<button class="tr'+(H.ach[a.id]?' on':'')+'" data-act="htrophy" data-id="'+a.id+'"><span class="ic">'+a.ic+'</span><b>'+a.n+'</b><span>'+(H.ach[a.id]?fmtD(H.ach[a.id]):'🔒 bloqueado')+'</span></button>').join('')+'</div>';
   h+='<div class="card" style="margin-top:12px"><h3>Niveles</h3>'+LEVELS.map((l,i)=>'<div class="hist"><span>'+l[2]+' <b>'+l[0]+'</b></span><span class="'+(xp>=l[1]?'g':'mu')+' num">'+l[1]+' XP'+(xp>=l[1]?' ✓':'')+'</span></div>').join('')+'<div class="mu sm" style="margin-top:10px">Entrenamiento completo +10 · adaptado +7 · mínimo de 5 min +5 · semana de 5 sesiones +20.</div></div>';
   $('#v-log').innerHTML=h}
 /* ========= MÁS ========= */
 let DL=null;
 function featureRows(){let ls=false;try{localStorage.setItem('p90t','1');ls=localStorage.getItem('p90t')==='1';localStorage.removeItem('p90t')}catch(e){}
-  const r=[['Guardado automático (localStorage)',ls,ls?'Activo en este navegador.':'No disponible aquí: exporta tus datos.'],['Exportar / importar JSON',true,'Siempre disponible (copiar/pegar o archivo).'],['Temporizadores precisos',true,'Basados en hora real; siguen al volver a la pestaña.'],['Avisos sonoros',!!(window.AudioContext||window.webkitAudioContext),'Necesitan un toque previo y la pestaña abierta.'],['Voz (síntesis del navegador)',hasVoice(),hasVoice()?'Disponible; depende de las voces instaladas.':'No disponible en este navegador.'],['Pantalla activa en el entreno',!!(navigator.wakeLock),'Si falla, ajusta el bloqueo de pantalla del iPhone.'],['Vibración',canVib(),canVib()?'Disponible en este dispositivo.':'No disponible (Safari de iPhone no la admite).'],['Notificaciones en segundo plano',false,'No incluidas: usa los Recordatorios del iPhone (16:30, 19:30 y 21:00).'],['Acceso a Recordatorios / IA',false,'Sin integración: no se simula.']];return r}
+  const r=[['Guardado automático (localStorage)',ls,ls?'Activo en este navegador.':'No disponible aquí: exporta tus datos.'],['Exportar / importar JSON',true,'Siempre disponible (copiar/pegar o archivo).'],['Temporizadores precisos',true,'Basados en hora real; siguen al volver a la pestaña.'],['Avisos sonoros',!!(window.AudioContext||window.webkitAudioContext),'Necesitan un toque previo y la pestaña abierta.'],['Voz (síntesis del navegador)',hasVoice(),hasVoice()?'Disponible; depende de las voces instaladas.':'No disponible en este navegador.'],['Pantalla activa en el entreno',!!(navigator.wakeLock),'Si falla, ajusta el bloqueo de pantalla del iPhone.'],['Vibración',canVib(),canVib()?'Disponible en este dispositivo.':'No disponible (Safari de iPhone no la admite).'],['Notificaciones en segundo plano',false,'No incluidas: usa los Recordatorios del iPhone (entreno 16:30, 19:30 y 21:00 · hábitos 07:00, 11:00, 16:00 y 22:15).'],['Acceso directo a Recordatorios / IA',false,'Sin integración directa: te doy un archivo para Calendario y los pasos para Recordatorios o Siri.']];return r}
 function renderMas(){const s=S.settings;let h='<div class="top"><div class="logo disp">MÁ<b>S</b></div></div>';
   h+='<div class="card"><h3>Partidos</h3><button class="btn" data-act="match-new">⚽ Registrar partido (también imprevistos)</button><div class="mu sm" style="margin-top:8px">'+(Object.keys(S.matches).length?Object.keys(S.matches).sort().map(d=>'<div class="hist"><span>'+fmtDL(d)+(S.matches[d].note?' · '+esc(S.matches[d].note):'')+'</span><button class="mu" data-act="match-del" data-d="'+d+'">Quitar</button></div>').join(''):'Sin partidos registrados.')+'</div></div>';
   const es=hasVoice()?esVoices():[];
@@ -983,20 +1003,210 @@ function renderMas(){const s=S.settings;let h='<div class="top"><div class="logo
    '<p class="mu sm" style="margin-top:8px">Si no oyes nada en el iPhone: sube el volumen, desactiva el modo silencio y toca «Probar voz» o «Probar sonido» una vez.</p></div>';
   h+='<div class="card"><h3>Ajustes</h3><label class="f" style="margin-top:0">Descanso entre rondas</label><div class="seg">'+[60,75,90].map(r=>'<button data-act="set-rest" data-v="'+r+'" class="'+(s.rest===r?'on':'')+'">'+r+' s</button>').join('')+'</div><label class="f">Hora de entreno (cuenta atrás)</label><div class="fw"><input class="in" type="time" id="set-time" value="'+esc(s.time)+'"></div><label class="f">Mi porqué</label><textarea class="ta" id="set-why" maxlength="600" rows="5">'+esc(s.why)+'</textarea>'+
    '<div class="hist" style="margin-top:12px"><span>Versión de la app</span><b class="num">'+APP_VERSION+'</b></div><button class="btn sm" data-act="upd-check" style="width:100%;margin-top:4px">Buscar actualización</button></div>';
+  h+=remCard();
   h+='<div class="card"><h3>Mis datos</h3><div class="acts"><button class="btn" data-act="export">Exportar copia (JSON)</button><button class="btn" data-act="import">Importar copia</button><button class="btn bad" data-act="reset">Borrar todo y empezar de cero</button></div><p class="mu sm" style="margin-top:8px">'+(S.lastExport?'Última copia: '+fmtD(new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(S.lastExport))+'.':'Aún no has exportado ninguna copia.')+' Haz una cada domingo.</p></div>';
   h+='<div class="card"><h3>Qué funciona realmente</h3>'+featureRows().map(r=>'<div class="hist"><span>'+(r[1]?'<b class="ok">✓</b>':'<b class="no">✕</b>')+' '+r[0]+'</span><span class="mu" style="text-align:right;max-width:55%">'+r[2]+'</span></div>').join('')+'<p class="mu sm" style="margin-top:8px">Esta lista se calcula en tu navegador ahora mismo. Los recordatorios los gestiona la app Recordatorios del iPhone, no esta página.</p></div>';
   $('#v-mas').innerHTML=h;autosizeAll()}
-function exportJSON(){const o=JSON.parse(JSON.stringify(S));o.exportedAt=new Date().toISOString();return JSON.stringify(o)}
+function exportJSON(){const o=JSON.parse(JSON.stringify(S));o.hab=JSON.parse(JSON.stringify(H));o.exportedAt=new Date().toISOString();return JSON.stringify(o)}
 function openExport(){S.lastExport=nowMs();save();const j=exportJSON();
   openSheet('<div class="grab"></div><h2 class="disp" style="font-size:22px">Copia de seguridad</h2><p class="mu sm" style="margin:6px 0 10px">Guarda este texto (Notas, correo…). Para recuperarlo: Más → Importar → pegar.</p><textarea class="ta" id="exp-t" readonly style="min-height:140px;font-size:12px">'+esc(j)+'</textarea><div class="acts" style="margin-top:10px"><button class="btn pri" data-act="exp-copy">Copiar al portapapeles</button>'+(DL?'<button class="btn" data-act="exp-dl">Descargar archivo</button>':'')+'<button class="btn ghost" data-act="close-sheet">Cerrar</button></div>');renderAll()}
 function openImport(){openSheet('<div class="grab"></div><h2 class="disp" style="font-size:22px">Importar copia</h2><p class="mu sm" style="margin:6px 0 10px">Elige un archivo .json o pega el texto. Sustituirá los datos actuales.</p><input type="file" id="imp-file" accept=".json,application/json,text/plain" class="in"><label class="f">…o pega aquí</label><textarea class="ta" id="imp-t" style="font-size:12px"></textarea><button class="btn pri" data-act="imp-go" style="margin-top:10px">Importar</button><button class="btn ghost" data-act="close-sheet" style="margin-top:8px">Cancelar</button>')}
 function doImport(){const raw=($('#imp-t').value||'').trim();let o;try{o=JSON.parse(raw)}catch(e){toast('El texto no es un JSON válido.');return}
   if(!o||o.app!=='proyecto90'){toast('Este archivo no es una copia de PROYECTO 90.');return}
-  dialog('¿Sustituir tus datos?','Se reemplazará todo el progreso actual por el de la copia.',[{t:'Importar',c:'pri',f:()=>{S=sanitize(o);save();closeSheet();renderAll();toast('Copia importada.')}},{t:'Cancelar',f:()=>{}}])}
+  dialog('¿Sustituir tus datos?','Se reemplazará todo el progreso actual por el de la copia.',[{t:'Importar',c:'pri',f:()=>{S=sanitize(o);save();if(o.hab){H=habSan(o.hab);hSave()}closeSheet();renderAll();toast('Copia importada.')}},{t:'Cancelar',f:()=>{}}])}
+/* ========= v6: Hábitos saludables (almacén separado: no toca los datos de entrenamiento) ========= */
+const KH='proyecto90.habits';
+const REM_DEF=[{id:'m',t:'07:00',on:true,txt:'Beber agua y desayunar',days:'all',ic:'🌅'},{id:'i',t:'11:00',on:true,txt:'Beber agua en el instituto',days:'wk',ic:'💧'},{id:'t',t:'16:00',on:true,txt:'Hidratarme y merendar si tengo hambre',days:'all',ic:'🍌'},{id:'n',t:'22:15',on:true,txt:'Empezar la rutina de descanso',days:'all',ic:'🌙'}];
+const habDef=()=>({app:'proyecto90-hab',v:1,d:{},cfg:{wGoal:1500,sGoal:8.5,rem:REM_DEF.map(r=>Object.assign({},r))},ach:{}});
+let H=habDef();
+const isHM=s=>/^\d{2}:\d{2}$/.test(s||'')&&+s.slice(0,2)<24&&+s.slice(3)<60;
+function habSan(o){const r=habDef();if(!o||typeof o!=='object')return r;
+  if(o.d)for(const k in o.d){if(!isDate(k))continue;const x=o.d[k]||{},y={};
+    const w=num(x.w);if(w!==null&&w>=0&&w<=8000)y.w=Math.round(w);
+    if(Array.isArray(x.wl)){const l=x.wl.map(num).filter(v=>v!==null&&v>=-1&&v<=8000).slice(-20);if(l.length)y.wl=l}
+    const sh=num(x.sh);if(sh!==null&&sh>=0&&sh<=16)y.sh=Math.round(sh*4)/4;
+    if(isHM(x.bed))y.bed=x.bed;if(isHM(x.wake))y.wake=x.wake;
+    const rc=num(x.rec);if(rc!==null&&rc>=1&&rc<=5)y.rec=Math.round(rc);
+    if(Object.keys(y).length)r.d[k]=y}
+  const c=o.cfg||{};const wg=num(c.wGoal);if(wg!==null&&wg>=500&&wg<=5000)r.cfg.wGoal=Math.round(wg/50)*50;
+  const sg=num(c.sGoal);if(sg!==null&&sg>=6&&sg<=11)r.cfg.sGoal=Math.round(sg*4)/4;
+  if(Array.isArray(c.rem))r.cfg.rem.forEach(R=>{const q=c.rem.find(z=>z&&z.id===R.id);if(q){if(isHM(q.t))R.t=q.t;R.on=q.on!==false}});
+  if(o.ach)for(const k in o.ach)if(isDate(String(o.ach[k])))r.ach[k]=o.ach[k];
+  return r}
+function hLoad(){try{const r=localStorage.getItem(KH);if(r)H=habSan(JSON.parse(r))}catch(e){}}
+function hSave(){try{localStorage.setItem(KH,JSON.stringify(H))}catch(e){storeOK=false;memOnly=true}}
+const hd=ds=>H.d[ds]||{};
+function hPut(ds,obj){const x=Object.assign({},H.d[ds]||{});for(const k in obj){if(obj[k]===null||obj[k]===undefined)delete x[k];else x[k]=obj[k]}if(Object.keys(x).length)H.d[ds]=x;else delete H.d[ds];hSave()}
+function metSet(ds,k,v){const m=Object.assign({},S.metrics[ds]||{});if(v===null||v===undefined)delete m[k];else m[k]=v;if(Object.keys(m).length)S.metrics[ds]=m;else delete S.metrics[ds];save()}
+/* agua: wl guarda el total anterior para poder deshacer (-1 = sin registro) */
+function wSet(ds,ml){ml=clamp(Math.round(ml),0,8000);const x=hd(ds),prev=x.w==null?-1:x.w;if(prev===ml)return;hPut(ds,{w:ml,wl:(x.wl||[]).concat([prev]).slice(-20)})}
+function wAdd(ds,ml){wSet(ds,(hd(ds).w||0)+ml)}
+function wUndo(ds){const x=hd(ds);if(!x.wl||!x.wl.length)return false;const l=x.wl.slice(),p=l.pop();hPut(ds,{w:p<0?null:p,wl:l.length?l:null});return true}
+/* formatos */
+const hm2m=s=>+s.slice(0,2)*60+ +s.slice(3);
+function sleepCalc(bed,wake){let d=hm2m(wake)-hm2m(bed);if(d<=0)d+=1440;return Math.round(d/15)/4}
+function fmtH(h){if(h==null)return'—';const hh=Math.floor(h+1e-9);let mm=Math.round((h-hh)*60);return hh+' h'+(mm?' '+pad(mm):'')}
+const fmtHs=v=>Math.floor(v)+(v%1?'½':'')+' h';
+const fmtL=ml=>(ml/1000).toLocaleString('es-ES',{maximumFractionDigits:2})+' L';
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+const r1=v=>(Math.round(v*10)/10).toLocaleString('es-ES');
+function lastN(n){const t=todayStr(),a=[];for(let i=n-1;i>=0;i--)a.push(addD(t,-i));return a}
+const getSh=d=>hd(d).sh,getW=d=>hd(d).w,getRec=d=>hd(d).rec,getEn=d=>(S.metrics[d]||{}).ener,getSq=d=>(S.metrics[d]||{}).sue;
+const hVals=(days,f)=>days.map(f).filter(v=>v!=null);
+const ser=(days,f)=>days.map(d=>({d,v:f(d)})).filter(x=>x.v!=null);
+/* cansancio: solo con datos registrados hoy (y sueño de los últimos días) */
+function fatigue(ds){const x=hd(ds),m=S.metrics[ds]||{},r=[];
+  if(x.sh!=null&&x.sh<7)r.push('has dormido '+fmtH(x.sh));
+  else{const p=[addD(ds,-2),addD(ds,-1),ds].map(getSh).filter(v=>v!=null);if(p.length>=3&&avg(p)<7.25)r.push('llevas varias noches durmiendo poco')}
+  if(m.ener!=null&&m.ener<=2)r.push('energía '+m.ener+'/5');
+  if(x.rec!=null&&x.rec<=2)r.push('recuperación muscular '+x.rec+'/5');
+  return r}
+/* ===== gráfica de barras por día (7 días) ===== */
+function dayBars(days,get,o){const W=320,Hh=150,L=38,Rr=8,Tt=14,B=22,pw=W-L-Rr,ph=Hh-Tt-B,bw=pw/days.length,t=todayStr();
+  const vals=days.map(get),have=vals.filter(v=>v!=null),mx=Math.max.apply(null,[o.goal*1.3].concat(have))||1;
+  const Y=v=>Tt+ph*(1-v/mx);let g='';
+  [0,o.goal].forEach((v,i)=>{const y=Y(v);g+='<line class="gl" x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'"'+(i?' stroke-dasharray="4 4" style="stroke:#ffc83d;opacity:.75"':'')+'/><text x="'+(L-5)+'" y="'+(y+3)+'" text-anchor="end">'+o.ax(v)+'</text>'});
+  g+='<text x="'+(W-Rr)+'" y="'+(Y(o.goal)-5)+'" text-anchor="end" style="fill:#ffc83d">orientativo</text>';
+  days.forEach((d,i)=>{const v=vals[i],x=L+i*bw+bw*.2,w=bw*.6;
+    if(v!=null){const h=Math.max(3,Y(0)-Y(v));g+='<rect x="'+x+'" y="'+(Y(0)-h)+'" width="'+w+'" height="'+h+'" rx="5" fill="'+GC+'" opacity="'+(v>=o.goal?1:.55)+'"/>'}
+    else g+='<text x="'+(x+w/2)+'" y="'+(Y(0)-5)+'" text-anchor="middle">·</text>';
+    const tip=fmtDL(d)+': '+(v!=null?o.fmt(v):'sin registro');
+    g+='<rect class="hit" x="'+(L+i*bw)+'" y="'+Tt+'" width="'+bw+'" height="'+ph+'" fill="transparent" data-tip="'+esc(tip)+'"><title>'+esc(tip)+'</title></rect><text x="'+(x+w/2)+'" y="'+(Hh-6)+'" text-anchor="middle"'+(d===t?' style="fill:#2dff7a;font-weight:700"':'')+'>'+DNS[dowOf(d)]+'</text>'});
+  return'<svg class="chart" viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="'+esc(o.label)+'">'+g+'</svg>'}
+function legend(list){return'<div class="leg" style="margin:8px 0 0">'+list.map(s=>'<span><svg width="22" height="8" style="vertical-align:middle;margin-right:5px"><line x1="0" y1="4" x2="22" y2="4" stroke="'+s.color+'" stroke-width="2.5"'+(s.dash?' stroke-dasharray="'+s.dash+'"':'')+'/></svg>'+s.name+'</span>').join('')+'</div>'}
+/* ===== logros de constancia (sin XP) ===== */
+function habDays(){const s=new Set();for(const d in H.d){const x=H.d[d];if(x.w!=null||x.sh!=null||x.rec!=null)s.add(d)}for(const d in S.metrics){const m=S.metrics[d];if(m.ener!=null||m.sue!=null)s.add(d)}return[...s]}
+const cntDays=k=>Object.keys(H.d).filter(d=>H.d[d][k]!=null).length;
+function bestWeek(){const c={};habDays().forEach(d=>{const k=d2n(d)-dowOf(d);c[k]=(c[k]||0)+1});return Math.max.apply(null,[0].concat(Object.values(c)))}
+const HACH=[
+ {id:'hw1',ic:'🌱',n:'Primera semana cuidando mis hábitos',d:'Registra algún hábito (sueño, agua, energía o recuperación) en 4 días de una misma semana.',ok:()=>bestWeek()>=4,pr:()=>[bestWeek(),4]},
+ {id:'hs7',ic:'🌙',n:'7 días registrando mi descanso',d:'Apunta tus horas de sueño en 7 días. No hace falta que sean seguidos.',ok:()=>cntDays('sh')>=7,pr:()=>[cntDays('sh'),7]},
+ {id:'hh14',ic:'💧',n:'14 días prestando atención a mi hidratación',d:'Apunta tu agua en 14 días, sea la cantidad que sea. Cuenta prestar atención, no beber más.',ok:()=>cntDays('w')>=14,pr:()=>[cntDays('w'),14]},
+ {id:'h30',ic:'🌿',n:'30 días mejorando mis hábitos',d:'30 días con algún registro de hábitos. Los días sin registrar no restan.',ok:()=>habDays().length>=30,pr:()=>[habDays().length,30]},
+ {id:'h60',ic:'🌳',n:'60 días de constancia',d:'60 días con algún registro de hábitos.',ok:()=>habDays().length>=60,pr:()=>[habDays().length,60]},
+ {id:'h90',ic:'🏔️',n:'90 días de compromiso',d:'90 días con algún registro de hábitos.',ok:()=>habDays().length>=90,pr:()=>[habDays().length,90]}];
+function checkHabAch(){const out=[],t=todayStr();HACH.forEach(a=>{if(!H.ach[a.id]&&a.ok()){H.ach[a.id]=t;out.push(a)}});if(out.length)hSave();return out}
+/* ===== tarjeta en HOY ===== */
+function habHoyCard(t,trainDay){const x=hd(t),m=S.metrics[t]||{},n=[x.sh!=null,x.w!=null,m.ener!=null,x.rec!=null].filter(Boolean).length,fr=fatigue(t);
+  let h='<div class="card"><div class="row sp" style="margin-bottom:10px"><h3 style="margin:0">Registro rápido · 30 s</h3><span class="chip'+(n===4?' g':'')+'">'+n+'/4</span></div>'+
+   '<div class="hq4"><span>😴<b class="num">'+(x.sh!=null?fmtH(x.sh):'—')+'</b></span><span>💧<b class="num">'+(x.w!=null?fmtL(x.w):'—')+'</b></span><span>⚡<b class="num">'+(m.ener!=null?m.ener+'/5':'—')+'</b></span><span>💪<b class="num">'+(x.rec!=null?x.rec+'/5':'—')+'</b></span></div>'+
+   '<div class="row" style="margin-top:10px"><button class="btn'+(n<4?' pri':'')+'" data-act="ql-open" style="flex:2">'+(n?'Actualizar registro':'Hacer registro rápido')+'</button><button class="btn" data-act="w-add" data-v="250" style="flex:1">💧 +250</button></div>'+
+   '<p class="mu sm" style="margin-top:6px">Opcional. Omite lo que quieras y complétalo por la noche si te viene mejor.</p>';
+  if(fr.length&&trainDay)h+='<div class="banner warn" style="margin:10px 0 0"><b>Señales de cansancio</b>'+esc(cap(fr.join(' · ')))+'. Valora una sesión adaptada o descansar si lo necesitas. Tú decides: el entrenamiento sigue disponible.<div class="grid2" style="margin-top:8px"><button class="btn sm" data-act="adapted-go">Sesión adaptada</button><button class="btn sm" data-act="rest-ask" data-d="'+t+'">Descansar hoy</button></div></div>';
+  else if(fr.length)h+='<p class="sm" style="margin-top:8px;color:var(--min)">'+esc(cap(fr.join(' · ')))+'. Hoy prioriza recuperar: cena tranquila y a la cama a tu hora.</p>';
+  return h+'</div>'}
+/* ===== registro rápido (hoja) ===== */
+const QSH=[6,6.5,7,7.5,8,8.5,9,9.5],QW=[500,750,1000,1250,1500,2000];
+function qlCount(){const t=todayStr(),x=hd(t),m=S.metrics[t]||{};return[x.sh!=null,x.w!=null,m.ener!=null,x.rec!=null].filter(Boolean).length}
+function qlStatus(){const e=$('#ql-st');if(e){const n=qlCount();e.textContent=n?'Guardado automáticamente ✓ · '+n+' de 4':'Nada obligatorio: toca lo que sepas.'}
+  const x=hd(todayStr()),a=$('#ql-shn'),b=$('#ql-wn');if(a)a.textContent=x.sh!=null&&!QSH.includes(x.sh)?'Registrado: '+fmtH(x.sh):'';if(b)b.textContent=x.w!=null?'Ahora: '+fmtL(x.w)+(QW.includes(x.w)?'':' (añadido con los botones)'):''}
+function qlSheet(){const t=todayStr(),x=hd(t),m=S.metrics[t]||{};
+  openSheet('<div class="grab"></div><h2 class="disp" style="font-size:22px">Registro rápido</h2><p class="mu sm" style="margin:4px 0 4px">Toca y listo: se guarda solo. Omite lo que no sepas.</p>'+
+   '<label class="f">😴 ¿Cuántas horas has dormido?</label><div class="qg q4" data-hq="sh">'+QSH.map(v=>'<button data-v="'+v+'" class="'+(x.sh===v?'on':'')+'">'+fmtHs(v)+(v===9.5?'+':'')+'</button>').join('')+'</div><p class="mu sm" id="ql-shn" style="margin-top:4px"></p>'+
+   '<details class="dt"><summary>Calcularlo con la hora de dormir y de levantarme</summary><div class="grid2"><div><label class="f">Me dormí sobre</label><div class="fw"><input class="in" type="time" id="ql-bed" value="'+(x.bed||'22:30')+'"></div></div><div><label class="f">Me levanté</label><div class="fw"><input class="in" type="time" id="ql-wake" value="'+(x.wake||'07:00')+'"></div></div></div><button class="btn sm" data-act="ql-sleep" style="width:100%;margin-top:10px">Calcular y guardar</button></details>'+
+   '<label class="f">💧 ¿Cuánta agua has bebido aproximadamente?</label><div class="qg q3" data-hq="w">'+QW.map(v=>'<button data-v="'+v+'" class="'+(x.w===v?'on':'')+'">'+fmtL(v)+'</button>').join('')+'</div><p class="mu sm" id="ql-wn" style="margin-top:4px"></p>'+
+   '<label class="f">⚡ ¿Cómo está tu energía? (1-5)</label>'+rateRow('hq-ener',m.ener)+
+   '<label class="f">💪 ¿Cómo está tu recuperación muscular? (1 muy cargado · 5 fresco)</label>'+rateRow('hq-rec',x.rec)+
+   '<details class="dt"><summary>Extra opcional: motivación y calidad del sueño</summary><label class="f">Motivación (1-5)</label>'+rateRow('hq-moti',m.moti)+'<label class="f">Calidad del sueño (1-5)</label>'+rateRow('hq-sue',m.sue)+'</details>'+
+   '<p class="sm g" id="ql-st" style="margin:12px 0 10px"></p><button class="btn pri" data-act="ql-done">Listo</button>');qlStatus()}
+/* ===== pantalla HÁBITOS ===== */
+let HABTAB='agua',SDATE=null;
+function stepper(act,val,label){return'<div class="stp"><button class="btn sm" data-act="'+act+'" data-v="-1" aria-label="Bajar">−</button><b class="num">'+val+'</b><button class="btn sm" data-act="'+act+'" data-v="1" aria-label="Subir">+</button></div>'+(label?'<p class="mu sm" style="margin-top:8px">'+label+'</p>':'')}
+function aguaTab(t){const x=hd(t),w=x.w||0,g=H.cfg.wGoal,p=clamp(100*w/g,0,100),days=lastN(7),vals=hVals(days,getW),a=avg(vals);
+  let h='<div class="card glow"><div class="row sp"><h3 style="margin:0">Hoy</h3><span class="chip">orientativo '+fmtL(g)+'</span></div><div class="row" style="align-items:baseline;gap:8px;margin:10px 0 8px"><span class="wbig num">'+fmtL(w)+'</span><span class="mu">de '+fmtL(g)+'</span></div><div class="bar" style="height:12px"><i style="width:'+p.toFixed(1)+'%"></i></div><p class="mu sm" style="margin-top:8px">'+(x.w==null?'Sin registrar todavía. Puedes ir sumando o poner el total aproximado al final del día.':w>=g?'Objetivo orientativo alcanzado ✓. Desde aquí, bebe según tu sed: no hay premio por beber más.':'Te faltan unos '+fmtL(g-w)+'. Sin prisa: repártelo en lo que queda de día.')+'</p></div>';
+  h+='<div class="big3"><button class="btn pri" data-act="w-add" data-v="250">+250<small>ml · vaso</small></button><button class="btn pri" data-act="w-add" data-v="500">+500<small>ml · botella</small></button><button class="btn" data-act="w-sheet" data-m="add">Otra<small>cantidad</small></button></div>';
+  h+='<div class="grid3" style="margin:8px 0 12px"><button class="btn sm" data-act="w-undo"'+(x.wl&&x.wl.length?'':' disabled')+'>↶ Deshacer</button><button class="btn sm" data-act="w-add" data-v="-250"'+(w>0?'':' disabled')+'>−250 ml</button><button class="btn sm" data-act="w-sheet" data-m="set">Total del día</button></div>';
+  h+=chartCard('Últimos 7 días',dayBars(days,getW,{goal:g,ax:v=>v?r1(v/1000)+' L':'0',fmt:fmtL,label:'Hidratación de los últimos 7 días'}),a==null?'sin datos':'media '+fmtL(Math.round(a/50)*50)+' · '+vals.length+(vals.length===1?' día':' días'));
+  h+='<div class="card"><h3>Cómo repartirlo</h3><ul class="pl sm"><li><b>07:00</b> · un vaso al levantarte, con el desayuno.</li><li><b>Instituto</b> · lleva una botella de 500 ml y bebe en el recreo y entre clases (aviso a las 11:00).</li><li><b>16:00</b> · un vaso con la merienda, antes de entrenar a las 17:00.</li><li><b>Entreno</b> · sorbos pequeños durante las pausas.</li><li><b>Cena</b> · un vaso.</li></ul><p class="sm" style="margin-top:8px">Reparte durante el día y evita beber grandes cantidades de golpe para llegar a la cifra. Leche, infusiones o caldo también cuentan; el agua es la base.</p><p class="mu sm" style="margin-top:8px">No hace falta abrir la app cada vez que bebas: cuenta botellas y apunta el total aproximado en el registro rápido.</p></div>';
+  h+='<div class="card"><h3>Objetivo orientativo</h3>'+stepper('wg',fmtL(g),'Empieza en 1,5 L y súbelo poco a poco (por ejemplo +250 ml cuando lo cumplas cómodo varios días). Con calor o entrenos más largos puede que necesites algo más; guíate también por tu sed. No es un máximo ni una obligación.')+'</div>';
+  h+='<button class="btn ghost" data-act="go-rem">⏰ Recordatorios del iPhone</button>';return h}
+function sueTab(t){const x=hd(t),g=H.cfg.sGoal,days=lastN(7),vals=hVals(days,getSh),a=avg(vals),sd=SDATE&&SDATE<=t?SDATE:t,y=hd(sd),q=(S.metrics[sd]||{}).sue;
+  const bed=y.bed||'22:30',wk=y.wake||'07:00';
+  let h='<div class="card glow"><div class="row sp"><h3 style="margin:0">Anoche</h3><span class="chip">objetivo '+fmtH(g)+'</span></div><div class="wbig num" style="margin:10px 0 8px">'+fmtH(x.sh)+'</div>'+(x.sh!=null?'<div class="bar" style="height:12px"><i style="width:'+clamp(100*x.sh/g,0,100).toFixed(1)+'%"></i></div>'+(x.bed?'<p class="mu sm" style="margin-top:8px">Me dormí ≈ '+x.bed+' · me levanté '+x.wake+'</p>':''):'<p class="mu sm">Sin registrar. Apúntalo por la tarde, cuando abras la app para entrenar.</p>')+'</div>';
+  h+='<div class="card"><h3>Registrar sueño</h3><label class="f" style="margin-top:0">Día en que te despertaste</label><div class="fw"><input class="in" type="date" id="s-d" value="'+sd+'" max="'+t+'"></div><div class="grid2"><div><label class="f">Me dormí sobre</label><div class="fw"><input class="in" type="time" id="s-bed" value="'+bed+'"></div></div><div><label class="f">Me levanté</label><div class="fw"><input class="in" type="time" id="s-wake" value="'+wk+'"></div></div></div><p class="sm" id="s-calc" style="margin:10px 0">= <b class="g">'+fmtH(sleepCalc(bed,wk))+'</b> de sueño aproximado</p><button class="btn pri" data-act="s-save">Guardar sueño</button><label class="f">Calidad del sueño (opcional)</label>'+rateRow('hs-sue',q)+'</div>';
+  h+='<div class="grid3" style="margin-bottom:12px"><div class="tile"><div class="v num">'+(a==null?'—':fmtH(a))+'</div><div class="l">Media 7 días</div></div><div class="tile"><div class="v num">'+vals.length+'/7</div><div class="l">Noches</div></div><div class="tile"><div class="v num g">'+fmtH(g)+'</div><div class="l">Objetivo</div></div></div>';
+  h+=chartCard('Últimos 7 días',dayBars(days,getSh,{goal:g,ax:v=>v?r1(v)+' h':'0',fmt:fmtH,label:'Horas de sueño de los últimos 7 días'}),'');
+  const ev=ser(Object.keys(H.d).sort(),getSh).slice(-30);if(ev.length>=2)h+=chartCard('Evolución del sueño',lineChart([{pts:ev}],{unit:'h',label:'Evolución de las horas de sueño'}),ev.length+' noches');
+  h+='<div class="card"><h3>Mi rutina nocturna</h3><div class="tl">'+[['20:30','🚿 Ducha'],['21:00','🍽️ Cena'],['21:30','📺 Mi serie'],['22:15','🎒 Preparar la mochila y desconectar'],['22:30','🛏️ A la cama y el teléfono fuera'],['07:00','⏰ Levantarme']].map(r=>'<div><b class="num">'+r[0]+'</b><span>'+r[1]+'</span></div>').join('')+'</div><p class="mu sm" style="margin-top:8px">De 22:30 a 07:00 hay 8 h 30 en la cama. Si te cuesta dormirte, no pasa nada: la constancia del horario hace la mayor parte del trabajo.</p></div>';
+  h+='<div class="card"><h3>Para descansar mejor</h3><ul class="pl sm"><li>Misma hora de acostarte y levantarte casi todos los días, también el fin de semana (±1 h).</li><li>Deja el teléfono cargando lejos de la cama a las 22:30. Si lo usas de despertador, pon la alarma antes y déjalo boca abajo.</li><li>Después de la serie, luz tenue y nada de pantallas que te enganchen.</li><li>Café solo por la mañana; por la tarde, agua o leche.</li><li>Si un día te acuestas tarde, no lo compenses con una siesta larga: mejor 20 min y antes de las 16:00.</li><li>Una noche mala no estropea nada. Vuelve a tu rutina la siguiente.</li></ul></div>';
+  h+='<div class="card"><h3>Objetivo de sueño</h3>'+stepper('sg',fmtH(g),'Objetivo inicial: 8 h 30. Ajústalo en pasos de 15 min si lo necesitas. Dormir más del objetivo no da puntos.')+'</div>';return h}
+const FOOD={des:[['☕🍌','Café, plátano y yogur','Rápido y cabe en cualquier mañana.'],['🍞🫒','Tostada con aceite de oliva','Pan, un chorrito de aceite y listo. Si quieres, tomate.'],['🥣','Yogur con avena','Un yogur y dos cucharadas de avena. Sin cocinar.'],['🥛🍎','Leche y fruta','Si no tienes hambre al levantarte, esto basta.'],['🍞🧀','Tostada con queso fresco','Saciante y sin complicaciones.']],
+  mer:[['🍌','Plátano','Se lleva en la mochila y no ensucia.'],['🥣','Yogur con avena','Ligero para entrenar después.'],['🍞🍯','Tostada con miel','Energía rápida antes de entrenar.'],['🍊🥜','Fruta y frutos secos','Un puñado de frutos secos y una pieza de fruta.'],['🥪','Bocadillo pequeño','Si comiste pronto o tienes mucha hambre.']]};
+function aliTab(){const L=a=>a.map(x=>'<div class="food"><span class="fi">'+x[0]+'</span><div><b>'+x[1]+'</b><div class="mu sm">'+x[2]+'</div></div></div>').join('');
+  return'<div class="card glow"><h3>Sin contar nada</h3><p class="sm">Ni calorías, ni pesar, ni dietas. Solo ideas baratas que se preparan en menos de 5 minutos. Las comidas de casa cuentan y están bien: no hay comidas buenas ni malas.</p></div>'+
+   '<div class="card"><h3>Desayunos · &lt; 5 min</h3>'+L(FOOD.des)+'<p class="mu sm" style="margin-top:8px">Si por la mañana no te entra nada, empieza por algo pequeño (leche y fruta, un plátano) y llévate algo al instituto.</p></div>'+
+   '<div class="card"><h3>Meriendas · &lt; 5 min</h3>'+L(FOOD.mer)+'</div>'+
+   '<div class="card"><h3>Entrenas a las 17:00</h3><ul class="pl sm"><li>Hacia las 16:00, una merienda ligera (plátano, tostada con miel, yogur con avena) te da energía sin pesadez.</li><li>Si has comido tarde o no tienes hambre, con un vaso de agua puede bastar.</li><li>Después de entrenar, la cena de casa de las 21:00 te ayuda a recuperar. Come con normalidad lo que haya.</li></ul></div>'+
+   '<p class="mu sm" style="margin:0 4px 12px;text-align:center">Aquí no se registra lo que comes. Es solo un catálogo para cuando no se te ocurra nada.</p>'}
+function eneTab(t){const x=hd(t),m=S.metrics[t]||{},days=lastN(14),en=ser(days,getEn),rc=ser(days,getRec),d7=lastN(7),ae=avg(hVals(d7,getEn)),ar=avg(hVals(d7,getRec));
+  const lo=Math.min(m.ener!=null?m.ener:5,x.rec!=null?x.rec:5),hasT=m.ener!=null||x.rec!=null;
+  let h='<div class="card glow"><h3>Hoy</h3><label class="f" style="margin-top:0">⚡ Energía (1-5)</label>'+rateRow('hq-ener',m.ener)+'<label class="f">💪 Recuperación muscular (1 muy cargado · 5 fresco)</label>'+rateRow('hq-rec',x.rec)+
+   (hasT?'<p class="msg" style="margin-top:12px">'+(lo<=2?'Vas cargado. Hoy encaja mejor una sesión adaptada o la sesión mínima; si además hay dolor o mucho cansancio, descansar también es entrenar.':lo===3?'Sesión normal escuchando al cuerpo. Si a mitad notas que no tira, cambia a la versión adaptada sin culpa.':'Buenas sensaciones: sesión completa, con buena técnica.')+'</p>':'<p class="mu sm" style="margin-top:10px">Opcional. Te sugiero cómo enfocar el entreno según lo que marques.</p>')+'</div>';
+  h+='<div class="grid2" style="margin-bottom:12px"><div class="tile"><div class="v num">'+(ae==null?'—':r1(ae)+'/5')+'</div><div class="l">Energía · media 7 días</div></div><div class="tile"><div class="v num">'+(ar==null?'—':r1(ar)+'/5')+'</div><div class="l">Recuperación · media 7 días</div></div></div>';
+  const S2=[{name:'Energía',color:'#2dff7a',pts:en},{name:'Recuperación',color:'#22d3c5',dash:'6 4',pts:rc}].filter(s=>s.pts.length);
+  h+=S2.length?chartCard('Últimos 14 días',lineChart(S2,{fix:[0,5],label:'Energía y recuperación'})+legend(S2),''):'<div class="card"><p class="mu sm">Aún no hay datos de energía o recuperación. La gráfica aparece en cuanto registres algo.</p></div>';
+  h+='<div class="card"><h3>Cómo usarlo</h3><ul class="pl sm"><li><b>1-2</b> · sesión adaptada, sesión mínima o descanso si lo necesitas.</li><li><b>3</b> · sesión normal, atento a las sensaciones.</li><li><b>4-5</b> · sesión completa.</li><li>Dolor en articulaciones o dolor agudo no es cansancio: para y usa «Hoy no tengo ganas → dolor».</li></ul></div>';
+  h+='<div class="card"><h3>Lo que más ayuda a recuperar</h3><ul class="pl sm"><li>Dormir tus horas: es lo primero.</li><li>Beber repartido durante el día.</li><li>Merendar algo antes de entrenar y cenar con normalidad.</li><li>Hacer los estiramientos de la vuelta a la calma.</li><li>Respetar el domingo de descanso.</li></ul></div>';return h}
+function renderHab(){const t=todayStr();let h='<div class="top"><div class="logo disp">HÁBI<b>TOS</b></div><button class="chip g" data-act="ql-open">⚡ Registro 30 s</button></div><div class="seg seg4">'+[['agua','💧','Agua'],['sue','😴','Descanso'],['ali','🍌','Comida'],['ene','⚡','Energía']].map(x=>'<button data-act="hab-tab" data-t="'+x[0]+'" class="'+(HABTAB===x[0]?'on':'')+'"><span>'+x[1]+'</span>'+x[2]+'</button>').join('')+'</div>';
+  h+=HABTAB==='agua'?aguaTab(t):HABTAB==='sue'?sueTab(t):HABTAB==='ali'?aliTab():eneTab(t);
+  $('#v-hab').innerHTML=h}
+function habRefresh(){renderHoy();renderHab()}
+function wSheet(mode){const t=todayStr(),cur=hd(t).w,set=mode==='set';
+  openSheet('<div class="grab"></div><h2 class="disp" style="font-size:22px">'+(set?'Total aproximado de hoy':'Añadir otra cantidad')+'</h2><p class="mu sm" style="margin:6px 0 10px">'+(set?'Pon lo que calculas que llevas hoy. Sustituye lo anterior y puedes deshacerlo.':'En mililitros. Vaso ≈ 250 ml · lata ≈ 330 ml · botella pequeña ≈ 500 ml.')+'</p><input class="in" id="w-in" type="number" inputmode="numeric" min="0" max="5000" step="50" placeholder="'+(set?'Ej.: 1200':'Ej.: 330')+'" value="'+(set&&cur!=null?cur:'')+'"><div class="qg q3" style="margin-top:10px">'+(set?[0,500,1000,1500,2000,2500]:[100,200,330,750,1000,1500]).map(v=>'<button data-act="w-chip" data-v="'+v+'">'+(v>=1000||set?fmtL(v):v+' ml')+'</button>').join('')+'</div><button class="btn pri" data-act="w-ok" data-m="'+mode+'" style="margin-top:12px">'+(set?'Guardar total':'Añadir')+'</button><button class="btn ghost" data-act="close-sheet" style="margin-top:8px">Cancelar</button>')}
+/* ===== informe semanal: hábitos ===== */
+function habWeek(days){const t=todayStr(),dd=days.filter(d=>d<=t),gS=H.cfg.sGoal,gW=H.cfg.wGoal;
+  const sl=ser(dd,getSh),wa=ser(dd,getW),en=ser(dd,getEn),rc=ser(dd,getRec),A=a=>avg(a.map(x=>x.v));
+  const trainD=dd.filter(d=>['fuerza','portero','cardio'].includes(planOf(d).k)),done=trainD.filter(d=>DONE.includes((S.logs[d]||{}).st)).length,match=dd.filter(d=>(S.logs[d]||{}).st==='match').length;
+  const evo=a=>a.map(x=>DNS[dowOf(x.d)]+' '+x.v).join(' → ');
+  const L=['😴 Sueño medio: '+(sl.length?'<b>'+fmtH(A(sl))+'</b> ('+sl.length+' '+(sl.length===1?'noche registrada':'noches registradas')+' · objetivo '+fmtH(gS)+')':'sin registros'),
+   '💧 Hidratación media: '+(wa.length?'<b>'+fmtL(Math.round(A(wa)/50)*50)+'</b> ('+wa.length+' '+(wa.length===1?'día':'días')+' · orientativo '+fmtL(gW)+')':'sin registros'),
+   '⚡ Energía: '+(en.length?'<b>'+r1(A(en))+'/5</b> · '+evo(en):'sin registros'),
+   '💪 Recuperación muscular: '+(rc.length?'<b>'+r1(A(rc))+'/5</b> · '+evo(rc):'sin registros'),
+   '🏋️ Entrenamientos completados: <b>'+done+'/'+trainD.length+'</b>'+(match?' · partidos: '+match:'')];
+  const rel=[],sOK=v=>v>=gS-.5;
+  const cmp=(pairs,lab,okLab,koLab)=>{const a=pairs.filter(p=>p.ok).map(p=>p.v),b=pairs.filter(p=>!p.ok).map(p=>p.v);if(a.length>=2&&b.length>=2)rel.push(lab+': '+okLab+' <b>'+r1(avg(a))+'/5</b> · '+koLab+' <b>'+r1(avg(b))+'/5</b>.')};
+  cmp(dd.filter(d=>getSh(d)!=null&&getEn(d)!=null).map(d=>({ok:sOK(getSh(d)),v:getEn(d)})),'Energía','tras dormir ≥ '+fmtH(gS-.5),'tras dormir menos');
+  cmp(dd.filter(d=>getW(d)!=null&&getEn(d)!=null).map(d=>({ok:getW(d)>=gW,v:getEn(d)})),'Energía','días con ≥ '+fmtL(gW)+' de agua','días con menos');
+  cmp(dd.filter(d=>getSh(d)!=null&&getRec(d)!=null).map(d=>({ok:sOK(getSh(d)),v:getRec(d)})),'Recuperación','tras dormir ≥ '+fmtH(gS-.5),'tras dormir menos');
+  {const ts=trainD.filter(d=>getSh(d)!=null),a=ts.filter(d=>sOK(getSh(d))),b=ts.filter(d=>!sOK(getSh(d))),c=x=>x.filter(d=>DONE.includes((S.logs[d]||{}).st)).length;
+   if(a.length>=2&&b.length>=2)rel.push('Entrenos: tras dormir ≥ '+fmtH(gS-.5)+' completaste <b>'+c(a)+' de '+a.length+'</b> · tras dormir menos, <b>'+c(b)+' de '+b.length+'</b>.')}
+  const rec=[];
+  if(sl.length&&A(sl)<gS-.25)rec.push('Sueño: adelanta 15 minutos la hora de acostarte y deja el teléfono fuera de la cama a las 22:30.');else if(sl.length)rec.push('Sueño: mantén el horario; está funcionando.');
+  if(wa.length&&A(wa)<gW)rec.push('Agua: mete una botella de 500 ml en la mochila y rellénala una vez en el instituto.');else if(wa.length)rec.push('Agua: mantén el reparto. No hace falta beber más.');
+  if(en.length&&A(en)<=2.5)rec.push('Energía baja: usa la sesión adaptada sin culpa y merienda algo hacia las 16:00.');
+  if(rc.length&&A(rc)<=2.5)rec.push('Recuperación baja: no subas la carga esta semana y respeta el domingo de descanso.');
+  if(!sl.length&&!wa.length&&!en.length&&!rc.length)rec.push('Prueba el registro rápido 3 o 4 días esta semana. No hace falta todos los días.');
+  else if(sl.length+wa.length<4)rec.push('Con 3 o 4 registros rápidos a la semana ya puedo comparar mejor. Sin presión.');
+  return'<div class="card"><h3>Hábitos de la semana</h3><div class="sm" style="line-height:1.75">'+L.join('<br>')+'</div></div>'+
+   '<div class="card"><h3>Posibles relaciones</h3>'+(rel.length?'<ul class="pl sm">'+rel.map(x=>'<li>'+x+'</li>').join('')+'</ul><p class="mu sm" style="margin-top:8px">Son coincidencias en tus registros de esta semana, no causas: el cansancio puede depender de muchas cosas.</p>':'<p class="mu sm">Aún hay pocos datos para comparar (hacen falta al menos 2 días de cada tipo). Sin datos, no saco conclusiones.</p>')+'</div>'+
+   '<div class="card"><h3>Hábitos para la próxima semana</h3><ul class="pl sm">'+rec.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'}
+/* ===== recordatorios del iPhone (Calendario .ics + Recordatorios) ===== */
+const remDefault=()=>H.cfg.rem.every(r=>{const d=REM_DEF.find(x=>x.id===r.id);return r.on&&r.t===d.t});
+function remCard(){return'<div class="card" id="rem-card"><h3>Recordatorios del iPhone · hábitos</h3><p class="mu sm" style="margin-bottom:4px">Safari no puede mandarte avisos con la app cerrada, así que no los simulo. Los avisos los da tu iPhone.</p>'+
+  H.cfg.rem.map(r=>'<div class="remr"><button class="sw'+(r.on?' on':'')+'" data-act="rem-tog" data-id="'+r.id+'" aria-label="Activar '+esc(r.txt)+'"></button><span class="sm">'+r.ic+' '+esc(r.txt)+(r.days==='wk'?' <span class="mu">(L-V)</span>':'')+'</span><div class="fw"><input class="in" type="time" id="rem-'+r.id+'" value="'+r.t+'"'+(r.on?'':' disabled')+'></div></div>').join('')+
+  '<div class="acts" style="margin-top:12px">'+(remDefault()?'<a class="btn pri" href="recordatorios-habitos.ics" style="text-decoration:none">📅 Añadir al Calendario del iPhone</a>':'<button class="btn pri" data-act="rem-ics">📅 Añadir al Calendario del iPhone</button>')+'<button class="btn" data-act="rem-how">📝 Crearlos en la app Recordatorios</button></div>'+
+  '<p class="mu sm" style="margin-top:8px">Tus recordatorios de entrenamiento (16:30, 19:30 y 21:00) no se tocan: estos son distintos para no duplicarlos.</p></div>'}
+function remHow(){const on=H.cfg.rem.filter(r=>r.on);
+  openSheet('<div class="grab"></div><h2 class="disp" style="font-size:22px">Recordatorios del iPhone</h2>'+
+   '<div class="card"><h3>Lo más rápido: con Siri</h3><p class="mu sm" style="margin-bottom:6px">Di cada frase una vez:</p><ul class="pl sm">'+on.map(r=>'<li>«Oye Siri, recuérdame '+esc(r.txt.toLowerCase())+' '+(r.days==='wk'?'de lunes a viernes':'todos los días')+' a las '+r.t+'»</li>').join('')+'</ul></div>'+
+   '<div class="card"><h3>A mano en Recordatorios</h3><ol class="pl sm"><li>Abre la app Recordatorios y entra en tu lista de PROYECTO 90 (o crea una).</li><li>Toca «Nuevo recordatorio» y escribe el texto.</li><li>Toca ⓘ → activa «Fecha» y «Hora» y elige la hora.</li><li>«Repetir» → «Cada día» (el de las 11:00: «Personalizar» → semanal, de lunes a viernes).</li><li>Repite con cada uno.</li></ol><ul class="pl sm" style="margin-top:8px">'+on.map(r=>'<li><b>'+r.t+'</b> · '+esc(r.txt)+(r.days==='wk'?' (L-V)':'')+'</li>').join('')+'</ul></div>'+
+   '<div class="card"><h3>Alternativa: Calendario</h3><p class="sm">«Añadir al Calendario» crea eventos diarios con aviso hasta el 6 de marzo. Si luego cambias las horas, borra los anteriores («Eliminar todos los eventos futuros») antes de volver a añadirlos para no duplicarlos.</p></div>'+
+   '<p class="mu sm" style="margin:0 4px 10px">No dupliques los de entrenamiento (16:30, 19:30 y 21:00): esos se quedan como están.</p><button class="btn ghost" data-act="close-sheet">Cerrar</button>')}
+const icsEsc=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+function icsText(fromDs){const ds=(fromDs||todayStr()).replace(/-/g,''),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PROYECTO 90//Habitos//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:PROYECTO 90 · Hábitos','X-WR-TIMEZONE:Europe/Madrid',
+   'BEGIN:VTIMEZONE','TZID:Europe/Madrid','BEGIN:DAYLIGHT','TZOFFSETFROM:+0100','TZOFFSETTO:+0200','TZNAME:CEST','DTSTART:19700329T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','END:DAYLIGHT','BEGIN:STANDARD','TZOFFSETFROM:+0200','TZOFFSETTO:+0100','TZNAME:CET','DTSTART:19701025T030000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','END:STANDARD','END:VTIMEZONE'];
+  H.cfg.rem.filter(r=>r.on).forEach(r=>{const m0=hm2m(r.t),m1=Math.min(m0+5,1439),hhmm=m=>pad(Math.floor(m/60))+pad(m%60)+'00';
+    L.push('BEGIN:VEVENT','UID:p90-habitos-'+r.id+'@proyecto90','DTSTAMP:'+stamp,'DTSTART;TZID=Europe/Madrid:'+ds+'T'+hhmm(m0),'DTEND;TZID=Europe/Madrid:'+ds+'T'+hhmm(m1),'RRULE:FREQ=DAILY'+(r.days==='wk'?';BYDAY=MO,TU,WE,TH,FR':'')+';UNTIL=20270306T225959Z',
+     'SUMMARY:'+icsEsc(r.ic+' '+r.txt),'DESCRIPTION:'+icsEsc('PROYECTO 90 · hábitos. Orientativo: sin presión.'),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(r.txt),'TRIGGER:PT0M','END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
+function dlICS(){if(!H.cfg.rem.some(r=>r.on)){toast('No tienes ningún recordatorio activado.');return}
+  try{const b=new Blob([icsText()],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='proyecto90-habitos.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},5000);toast('Abre el archivo y toca «Añadir todo».')}catch(e){toast('No se pudo crear el archivo. Usa la opción de Recordatorios.')}}
 /* ========= Eventos ========= */
-function renderAll(){renderHoy();renderCal();renderPro();renderLog();renderMas()}
+function renderAll(){renderHoy();renderHab();renderCal();renderPro();renderLog();renderMas()}
 let TAB='hoy';
-function setTab(t){TAB=t;$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='mas')renderMas();scrollTo(0,0);autosizeAll()}
+function setTab(t){TAB=t;$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='mas')renderMas();if(t==='hab')renderHab();scrollTo(0,0);autosizeAll()}
 function afterChange(){const a=checkAch();renderAll();celebrateQ(a)}
 const getD=el=>el.dataset.d||todayStr();
 document.addEventListener('click',e=>{
@@ -1006,8 +1216,13 @@ document.addEventListener('click',e=>{
     if(id==='ener'||id==='moti'){PRE[id]=PRE[id]===v?null:v;renderPre()}
     else if(/2$/.test(id)){SUM.r[id]=v;$$('button',g).forEach(b=>b.classList.toggle('on',+b.dataset.v===v))}
     else if(id.startsWith('f-')){FR[id]=v;$$('button',g).forEach(b=>b.classList.toggle('on',+b.dataset.v===v))}
+    else if(id.startsWith('hq-')||id==='hs-sue'){const k=id.slice(3),d=id==='hs-sue'?(($('#s-d')||{}).value||todayStr()):todayStr(),cur=k==='rec'?hd(d).rec:(S.metrics[d]||{})[k],nv=cur===v?null:v;
+      if(k==='rec')hPut(d,{rec:nv});else metSet(d,k,nv);$$('button',g).forEach(b=>b.classList.toggle('on',+b.dataset.v===nv));qlStatus();habRefresh()}
     else if(id.startsWith('ci-')){const o={};o[id.slice(3)]=v;saveMetrics(todayStr(),o);renderHoy();renderPro()}
     return}
+  const hq=e.target.closest('[data-hq] button');if(hq){const g=hq.parentNode,k=g.dataset.hq,v=+hq.dataset.v,t0=todayStr();
+    if(k==='w')wSet(t0,v);else hPut(t0,{sh:hd(t0).sh===v?null:v,bed:null,wake:null});
+    const nv=k==='w'?hd(t0).w:hd(t0).sh;$$('button',g).forEach(b=>b.classList.toggle('on',+b.dataset.v===nv));qlStatus();habRefresh();return}
   const hit=e.target.closest('.hit');if(hit){showTip(hit);return}
   const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,t=todayStr();
   if(a.startsWith('c-')){coachAct(a,el);return}
@@ -1056,7 +1271,23 @@ document.addEventListener('click',e=>{
    case'exp-copy':{const ta=$('#exp-t');ta.select();let ok=false;try{ok=navigator.clipboard?(navigator.clipboard.writeText(ta.value),true):document.execCommand('copy')}catch(x){try{ok=document.execCommand('copy')}catch(y){}}toast(ok?'Copiado.':'Selecciona el texto y cópialo manualmente.');break}
    case'exp-dl':DL.save({filename:'proyecto90-copia.json',data:exportJSON()}).then(()=>toast('Archivo guardado.')).catch(()=>toast('No se pudo guardar el archivo. Usa copiar.'));break;
    case'import':openImport();break;case'imp-go':doImport();break;
-   case'reset':dialog('¿Borrar todo?','Se eliminará todo tu progreso de este navegador. Exporta una copia antes si quieres conservarlo.',[{t:'Sí, borrar todo',c:'bad',f:()=>{S=defState();save();renderAll();toast('Datos borrados.')}},{t:'Cancelar',c:'pri',f:()=>{}}]);break;
+   case'reset':dialog('¿Borrar todo?','Se eliminará todo tu progreso de este navegador. Exporta una copia antes si quieres conservarlo.',[{t:'Sí, borrar todo',c:'bad',f:()=>{S=defState();save();H=habDef();hSave();renderAll();toast('Datos borrados.')}},{t:'Cancelar',c:'pri',f:()=>{}}]);break;
+   case'ql-open':qlSheet();break;
+   case'ql-done':{const n=qlCount();closeSheet();afterChange();if(n)toast('Registro guardado ('+n+'/4).');break}
+   case'ql-sleep':{const b=$('#ql-bed').value,w=$('#ql-wake').value;if(!isHM(b)||!isHM(w)){toast('Revisa las horas.');break}const sh=sleepCalc(b,w);hPut(t,{sh,bed:b,wake:w});$$('[data-hq="sh"] button').forEach(x=>x.classList.toggle('on',+x.dataset.v===sh));qlStatus();habRefresh();toast('Sueño: '+fmtH(sh)+'.');break}
+   case'hab-tab':HABTAB=el.dataset.t;renderHab();scrollTo(0,0);break;
+   case'w-add':{const v=+el.dataset.v;wAdd(t,v);habRefresh();toast((v>0?'+':'−')+Math.abs(v)+' ml · hoy '+fmtL(hd(t).w||0));if(v>0)celebrateQ(checkAch());break}
+   case'w-undo':if(wUndo(t)){habRefresh();toast('Deshecho · hoy '+(hd(t).w!=null?fmtL(hd(t).w):'sin registro'))}break;
+   case'w-sheet':wSheet(el.dataset.m);break;
+   case'w-chip':{const i=$('#w-in');if(i)i.value=el.dataset.v;break}
+   case'w-ok':{const v=num($('#w-in').value),set=el.dataset.m==='set';if(v===null||v<0||v>5000||(!set&&v<=0)){toast('Pon una cantidad entre '+(set?'0':'1')+' y 5000 ml.');break}if(set)wSet(t,v);else wAdd(t,v);closeSheet();habRefresh();toast('Hoy: '+fmtL(hd(t).w||0));celebrateQ(checkAch());break}
+   case'wg':H.cfg.wGoal=clamp(H.cfg.wGoal+250*(+el.dataset.v),1000,4000);hSave();habRefresh();break;
+   case'sg':H.cfg.sGoal=clamp(H.cfg.sGoal+.25*(+el.dataset.v),7,10.5);hSave();habRefresh();break;
+   case's-save':{const d=$('#s-d').value,b=$('#s-bed').value,w=$('#s-wake').value;if(!isDate(d)||d>t){toast('Elige un día válido.');break}if(!isHM(b)||!isHM(w)){toast('Revisa las horas.');break}const sh=sleepCalc(b,w);hPut(d,{sh,bed:b,wake:w});habRefresh();toast('Sueño guardado: '+fmtH(sh)+'.');celebrateQ(checkAch());break}
+   case'go-rem':setTab('mas');setTimeout(()=>{const c=$('#rem-card');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60);break;
+   case'rem-tog':{const r=H.cfg.rem.find(x=>x.id===el.dataset.id);if(r){r.on=!r.on;hSave();renderMas()}break}
+   case'rem-ics':dlICS();break;case'rem-how':remHow();break;
+   case'htrophy':{const x=HACH.find(k=>k.id===el.dataset.id),p=x.pr();dialog(x.ic+' '+x.n,x.d+(H.ach[x.id]?' Conseguido el '+fmtD(H.ach[x.id])+'.':' Progreso: '+Math.min(p[0],p[1])+'/'+p[1]+'.'),[{t:'Cerrar',c:'pri',f:()=>{}}]);break}
    case'close-sheet':closeSheet();break;
    case'cele-next':nextCele();break;
    case'sum-more':closeSummary(true);break;case'sum-close':closeSummary(false);break;
@@ -1064,12 +1295,15 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   if(e.target.id==='set-time'&&/^\d{2}:\d{2}$/.test(e.target.value)){S.settings.time=e.target.value;save();renderHoy()}
   else if(e.target.id==='set-why'){S.settings.why=e.target.value.slice(0,600)||WHY_DEF;save()}
+  else if(/^rem-/.test(e.target.id)&&isHM(e.target.value)){const r=H.cfg.rem.find(x=>'rem-'+x.id===e.target.id);if(r){r.t=e.target.value;hSave();renderMas();const c=$('#rem-card');if(c)c.scrollIntoView({block:'start'})}}
+  else if(e.target.id==='s-d'&&isDate(e.target.value)){SDATE=e.target.value;renderHab()}
   else if(e.target.id==='set-voicesel'){S.settings.voiceName=e.target.value;save();speak('Esta es la voz seleccionada.',{force:true});const v=$('#vstat');if(v)v.textContent=voiceStatus()}
   else if(e.target.id==='imp-file'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{$('#imp-t').value=String(r.result)};r.readAsText(e.target.files[0])}});
 document.addEventListener('input',e=>{const id=e.target.id;
   if(id==='set-vol'){setVol(+e.target.value);save();const l=e.target.previousElementSibling;if(l)l.textContent='Volumen · '+Math.round(S.settings.vol*100)+'%'}
   else if(id==='set-rate'){S.settings.rate=clamp(+e.target.value,.6,1.4);save();const l=e.target.previousElementSibling;if(l)l.textContent='Velocidad · '+S.settings.rate.toFixed(2).replace(/0$/,'')+'×'}
-  else if(id==='set-why'){S.settings.why=e.target.value.slice(0,600)||WHY_DEF;save();autosize(e.target)}});
+  else if(id==='set-why'){S.settings.why=e.target.value.slice(0,600)||WHY_DEF;save();autosize(e.target)}
+  else if(id==='s-bed'||id==='s-wake'){const b=$('#s-bed').value,w=$('#s-wake').value,c=$('#s-calc');if(c&&isHM(b)&&isHM(w))c.innerHTML='= <b class="g">'+fmtH(sleepCalc(b,w))+'</b> de sueño aproximado'}});
 function autosize(el){if(!el)return;el.style.height='auto';el.style.height=Math.max(el.scrollHeight+2,128)+'px'}
 function autosizeAll(){$$('#v-mas textarea.ta').forEach(autosize)}
 window.addEventListener('resize',autosizeAll);window.addEventListener('orientationchange',()=>setTimeout(autosizeAll,200));
@@ -1081,7 +1315,7 @@ function showTip(el){const c=el.closest('.cc');if(!c)return;let tp=$('.tip',c);i
   tp.textContent=el.dataset.tip;tp.style.display='block';const a=el.getBoundingClientRect(),b=c.getBoundingClientRect();tp.style.left=clamp(a.left-b.left+a.width/2-tp.offsetWidth/2,4,b.width-tp.offsetWidth-4)+'px';tp.style.top=(a.top-b.top-30)+'px';clearTimeout(tp._t);tp._t=setTimeout(()=>tp.style.display='none',2500)}
 document.addEventListener('pointerover',e=>{const h=e.target.closest&&e.target.closest('.hit');if(h&&e.pointerType==='mouse')showTip(h)});
 /* ========= Arranque ========= */
-load();
+load();hLoad();
 try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d},()=>{})}catch(e){}
 let lastDate=todayStr();
 renderAll();
@@ -1090,6 +1324,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){const d=t
 setTimeout(()=>celebrateQ(checkAch()),400);
 setTimeout(()=>checkUpdate(false),2500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastChk>20*60*1000)checkUpdate(false)});
-window.__p90={setNow:iso=>{clockOff=new Date(iso).getTime()-Date.now();lastDate=todayStr();renderAll()},state:()=>S,build:buildSession,coach:()=>C};
+window.__p90={setNow:iso=>{clockOff=new Date(iso).getTime()-Date.now();lastDate=todayStr();renderAll()},state:()=>S,hab:()=>H,build:buildSession,coach:()=>C};
 </script>
 </body></html>

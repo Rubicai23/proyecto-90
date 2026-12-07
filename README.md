@@ -21,3 +21,14 @@ App web de entrenamiento de 90 días (fuerza + portería de fútbol siete) en un
 - Cada sesión tiene 3 fases: calentamiento (5 min), entrenamiento principal y vuelta a la calma (4-5 min de estiramientos), con figuras SVG, voz, temporizador, pausa, repetir y barra de progreso por fase.
 - Duración estimada actualizada (incluye calentamiento y estiramientos). En semanas 1-2, 2 rondas por defecto; se puede subir a 3.
 - Los datos guardados no cambian de formato.
+
+### v2026.12.07-2 · Hábitos saludables
+- Nueva pestaña **Hábitos** con 4 apartados: Agua, Descanso, Comida y Energía/recuperación.
+- **Registro rápido (30 s)** en Hoy: horas de sueño, agua aproximada, energía y recuperación (todo opcional, guardado al tocar, actualizable por la noche). Si hay señales de cansancio sugiere sesión adaptada o descanso, sin bloquear el entrenamiento.
+- Agua: +250/+500/otra cantidad, total del día de golpe, deshacer y −250, barra, objetivo orientativo ajustable (1,5 L inicial) y gráfica de 7 días.
+- Sueño: hora de dormir/levantarse con cálculo automático, objetivo 8 h 30, calidad opcional, media semanal, gráficas, rutina nocturna y recomendaciones.
+- Comida: solo catálogo de ideas de menos de 5 minutos (sin calorías ni registro).
+- Logros de constancia en hábitos **sin XP**; el sistema de XP y niveles no cambia.
+- Informe del domingo ampliado con medias de hábitos, posibles relaciones (solo con datos reales) y recomendaciones.
+- Recordatorios: archivo `recordatorios-habitos.ics` para Calendario y pasos para Recordatorios/Siri (07:00, 11:00 L-V, 16:00, 22:15).
+- Almacenamiento: los hábitos van en una clave aparte (`proyecto90.habits`); `proyecto90.v1` no cambia de formato. La copia JSON incluye ambos.
