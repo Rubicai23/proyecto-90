@@ -40,3 +40,8 @@ App web de entrenamiento de 90 días (fuerza + portería de fútbol siete) en un
 - Catálogo sin leche como bebida, con nuevas meriendas de recuperación y desayunos sin báscula.
 - Ajuste «Alimentos que no me gustan» en Hábitos → Comida: oculta las ideas que los llevan (leche marcada por defecto).
 - Datos: solo se añaden campos nuevos a `proyecto90.habits`; entrenos, XP y logros no cambian.
+
+### v2026.12.07-4 · Logotipo e iconos
+- Logotipo oficial (portero + anillo de 90 días) recortado sin márgenes blancos y usado como favicon (16, 32 e `.ico`), Apple Touch Icon (180), iconos PWA (192, 512) y maskable (192, 512) en `icons/`, y junto al título en Hoy.
+- `manifest.webmanifest` con `display: "browser"`: el acceso directo sigue abriéndose en Safari y comparte sus datos guardados.
+- Los datos de `localStorage` no cambian.

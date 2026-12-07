@@ -8,6 +8,13 @@
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>PROYECTO 90</title>
+<link rel="icon" href="icons/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=4">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=4">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=4">
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<meta name="apple-mobile-web-app-title" content="PROYECTO 90">
+<meta name="application-name" content="PROYECTO 90">
 <style>
 :root{--bg:#07090a;--s1:#0f1412;--s2:#151c19;--s3:#1c2622;--ln:#222e29;--tx:#eaf3ee;--mu:#8b9d94;--g:#2dff7a;--g2:#12c95a;--gd:rgba(45,255,122,.14);
 --full:#2dff7a;--adp:#22d3c5;--min:#ffc83d;--rest:#7b8ea3;--mat:#b887ff;--bad:#ff5468;--r:18px;
@@ -197,7 +204,7 @@ details.dt{margin-top:10px;border:1px solid var(--ln);border-radius:12px;padding
 .food{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}.food:last-of-type{border-bottom:0}.food .fi{font-size:19px;width:52px;text-align:center;flex:none;white-space:nowrap;letter-spacing:-2px}.food>div{min-width:0}
 .remr{display:grid;grid-template-columns:auto minmax(0,1fr) 120px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}.remr .in{min-height:46px}
 nav button{font-size:clamp(8.5px,2.55vw,11px)}nav button svg{width:23px;height:23px}
-a.btn{color:inherit}.chips{display:flex;flex-wrap:wrap;gap:8px}.chipb{min-height:44px;padding:8px 12px;border-radius:99px;background:var(--s2);border:1px solid var(--ln);font-weight:700;font-size:14px}.chipb.on{background:rgba(255,84,104,.14);border-color:rgba(255,84,104,.55);color:#ff9aa6;text-decoration:line-through}a.btn.pri{color:#04130a}
+a.btn{color:inherit}.brand{display:flex;align-items:center;gap:9px}.brand img{width:40px;height:40px;border-radius:10px;flex:none;filter:drop-shadow(0 0 8px rgba(45,255,122,.35))}.chips{display:flex;flex-wrap:wrap;gap:8px}.chipb{min-height:44px;padding:8px 12px;border-radius:99px;background:var(--s2);border:1px solid var(--ln);font-weight:700;font-size:14px}.chipb.on{background:rgba(255,84,104,.14);border-color:rgba(255,84,104,.55);color:#ff9aa6;text-decoration:line-through}a.btn.pri{color:#04130a}
 </style>
 </head>
 <body>
@@ -224,7 +231,7 @@ a.btn{color:inherit}.chips{display:flex;flex-wrap:wrap;gap:8px}.chipb{min-height
 <script>
 'use strict';
 /* ========= Utilidades y fechas (Europe/Madrid) ========= */
-const APP_VERSION='2026.12.07-3';
+const APP_VERSION='2026.12.07-4';
 const TZ='Europe/Madrid',START='2026-12-07',END='2027-03-06',TOTAL=90,KEY='proyecto90.v1';
 let clockOff=+window.__P90_OFF||0;
 const nowMs=()=>Date.now()+clockOff;
@@ -771,7 +778,7 @@ function renderHoy(){
   const infoOK=n>=1&&n<=TOTAL,wd=dowOf(t);
   const toEnd=d2n(END)-d2n(t),toStart=d2n(START)-d2n(t);
   const frac=clamp(n,0,TOTAL)/TOTAL,C0=2*Math.PI*56;
-  let h='<div class="top"><div class="logo disp">PROYECTO<b>90</b></div><span class="chip">'+fmtDL(t)+'</span></div>';
+  let h='<div class="top"><div class="logo disp brand"><img src="icons/logo-96.png?v=4" width="40" height="40" alt="" onerror="this.remove()"><span>PROYECTO<b>90</b></span></div><span class="chip">'+fmtDL(t)+'</span></div>';
   if(!storeOK)h+='<div class="banner red"><b>Guardado no disponible</b>Este navegador no permite guardar. Usa Más → Datos → Exportar con frecuencia para no perder tu progreso.</div>';
   const ss=C?null:readSess();
   if(ss)h+='<div class="banner warn"><b>Entrenamiento en curso</b>Se quedó guardado en el paso '+(ss.i+1)+'. No has perdido nada.<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="sess-resume" style="flex:1">Reanudar</button><button class="btn sm" data-act="sess-drop" style="flex:1">Descartar</button></div></div>';
