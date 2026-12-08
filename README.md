@@ -45,3 +45,14 @@ App web de entrenamiento de 90 días (fuerza + portería de fútbol siete) en un
 - Logotipo oficial (portero + anillo de 90 días) recortado sin márgenes blancos y usado como favicon (16, 32 e `.ico`), Apple Touch Icon (180), iconos PWA (192, 512) y maskable (192, 512) en `icons/`, y junto al título en Hoy.
 - `manifest.webmanifest` con `display: "browser"`: el acceso directo sigue abriéndose en Safari y comparte sus datos guardados.
 - Los datos de `localStorage` no cambian.
+
+### v2026.12.08-1 · Mente: bienestar mental y desarrollo personal
+- Nueva pestaña **Mente** con 5 apartados: Lectura, Respirar, Diario, Control (preocupaciones) y Sin móvil.
+- Lectura: objetivo orientativo de 15-20 min, biblioteca (leyendo / quiero leer / leídos), libro actual, minutos y páginas opcionales, reflexiones y frases favoritas, estadísticas e ideas de novelas y otros géneros.
+- Respirar: sesiones guiadas (respiración 4-6 sin retenciones, atención plena, 5-4-3-2-1) de 1, 3 o 5 minutos con animación, temporizador y voz, y acceso rápido «Necesito desconectar» (2 min).
+- Diario nocturno opcional (5 preguntas) con autoguardado, consulta, edición y borrado. Solo se guarda en el dispositivo.
+- Control: distinguir lo que puedo y no puedo controlar, acciones concretas y ejercicios para pensamientos repetitivos, incertidumbre y salud (sin diagnósticos).
+- Sin móvil: objetivos flexibles de 30 min al despertar y antes de dormir, marcados a mano (la web no puede leer el Tiempo de uso).
+- El registro rápido incluye ánimo, estrés, lectura, respiración y desconexión (todo opcional). El informe del domingo incluye la mente y relaciones basadas solo en datos registrados.
+- Logros de mente sin XP; el ánimo nunca puntúa.
+- Almacenamiento: nueva clave `proyecto90.mind`; las demás no cambian. La copia JSON incluye el diario.
