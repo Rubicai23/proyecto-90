@@ -247,7 +247,7 @@ a.btn{color:inherit}
 <script>
 'use strict';
 /* ========= Utilidades y fechas (Europe/Madrid) ========= */
-const APP_VERSION='2026.12.08-1';
+const APP_VERSION='2026.12.09-1';
 const TZ='Europe/Madrid',START='2026-12-07',END='2027-03-06',TOTAL=90,KEY='proyecto90.v1';
 let clockOff=+window.__P90_OFF||0;
 const nowMs=()=>Date.now()+clockOff;
@@ -276,7 +276,7 @@ const num=v=>{if(v===''||v==null)return null;const x=Number(String(v).replace(',
 /* ========= Estado y guardado ========= */
 const LEVELS=[['Novato',0,'🥉'],['Aspirante',100,'🥈'],['Titular',250,'🥇'],['Capitán',450,'🎖️'],['Muro',700,'🧤']];
 const WHY_DEF='Quiero un físico más atlético, hacer mi primera dominada, mejorar mi resistencia y recuperar mi nivel como portero de fútbol siete. Y demostrarme que soy capaz de mantener la disciplina durante 90 días.';
-const defState=()=>({app:'proyecto90',v:2,created:nowMs(),lv:0,logs:{},matches:{},metrics:{},ach:{},evals:{},finished:false,lastExport:null,
+const defState=()=>({app:'proyecto90',v:2,created:nowMs(),lv:0,logs:{},matches:{},ov:{},metrics:{},ach:{},evals:{},finished:false,lastExport:null,
   settings:{sound:true,voice:false,rest:75,time:'17:00',why:WHY_DEF,vol:.8,rate:1,voiceName:'',vib:true,vmode:'auto'}});
 let S=defState(),storeOK=true,memOnly=false;
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.app==='proyecto90')S=sanitize(o)}}catch(e){storeOK=false;memOnly=true}}
@@ -285,6 +285,7 @@ function sanitize(o){const d=defState();const r=d;
   r.created=+o.created||d.created;r.lv=+o.lv||0;r.finished=!!o.finished;r.lastExport=o.lastExport||null;
   const sts=['full','adapted','min','match','rest','free'];
   if(o.logs)for(const k in o.logs){const l=o.logs[k];if(isDate(k)&&l&&sts.includes(l.st))r.logs[k]={st:l.st,ts:+l.ts||0,secs:+l.secs||0,reason:l.reason?String(l.reason).slice(0,40):'',note:l.note?String(l.note).slice(0,300):''}}
+  if(o.ov&&typeof o.ov==='object')for(const k in o.ov){const v=+o.ov[k];if(isDate(k)&&Number.isInteger(v)&&v>=0&&v<=6)r.ov[k]=v}
   if(o.matches)for(const k in o.matches){if(isDate(k))r.matches[k]={note:String((o.matches[k]||{}).note||'').slice(0,200)}}
   const mk=['peso','flex','dom','col','salto','recep','trote','esf','flexi','port','ener','moti','sue','sueH'];
   if(o.metrics)for(const k in o.metrics){if(!isDate(k))continue;const m={};mk.forEach(f=>{const v=num(o.metrics[k][f]);if(v!==null)m[f]=v});if(o.metrics[k].nota)m.nota=String(o.metrics[k].nota).slice(0,300);if(Object.keys(m).length)r.metrics[k]=m}
@@ -298,7 +299,9 @@ const todayStr=()=>mNow().date;
 const PLAN=[
  {k:'fuerza',n:'Fuerza',min:20,ic:'💪'},{k:'portero',n:'Portero: salto, reflejos y colocación',min:20,ic:'🧤'},{k:'fuerza',n:'Fuerza',min:20,ic:'💪'},
  {k:'cardio',n:'Cardio y movilidad',min:25,ic:'🏃'},{k:'fuerza',n:'Fuerza',min:20,ic:'💪'},{k:'libre',n:'Partido o paseo opcional',min:0,ic:'⚽'},{k:'descanso',n:'Descanso y evaluación semanal',min:0,ic:'😴'}];
-const planOf=ds=>PLAN[dowOf(ds)];
+const effIdx=ds=>(S.ov&&S.ov[ds]!=null)?S.ov[ds]:dowOf(ds);
+const planOf=ds=>PLAN[effIdx(ds)];
+const isTrain=p=>p&&['fuerza','portero','cardio'].includes(p.k);
 const DONE=['full','adapted','min','match'];
 /* estado visual/lógico de un día */
 function dayInfo(ds){
@@ -320,7 +323,7 @@ function streaks(){
   return{cur:run,best}}
 const xpOf=st=>({full:10,adapted:7,min:5}[st]||0);
 function weekDays(w){const a=[];for(let i=0;i<7;i++){const n=(w-1)*7+i+1;if(n>=1&&n<=TOTAL)a.push(dateOfDay(n))}return a}
-function weekDone(w){return weekDays(w).filter(d=>dowOf(d)<5&&DONE.includes((S.logs[d]||{}).st)).length}
+function weekDone(w){return weekDays(w).filter(d=>isTrain(planOf(d))&&DONE.includes((S.logs[d]||{}).st)).length}
 function weekXP(w){let x=0;weekDays(w).forEach(d=>{const l=S.logs[d];if(l)x+=xpOf(l.st)});if(weekDone(w)>=5)x+=20;return x}
 function totalXP(){let x=0;for(let w=1;w<=13;w++)x+=weekXP(w);return x}
 function levelOf(xp){let i=0;LEVELS.forEach((l,j)=>{if(xp>=l[1])i=j});const nx=LEVELS[i+1];return{i,name:LEVELS[i][0],ic:LEVELS[i][2],next:nx?nx[1]:null,nextName:nx?nx[0]:null,base:LEVELS[i][1]}}
@@ -367,6 +370,23 @@ const ACH=[
  {id:'b60',ic:'🚧',n:'Superar la barrera de los 60 días',d:'Llega al día 61 sin abandonar (con actividad en los últimos 7 días).',ok:()=>{const t=todayStr();if(dayNum(t)<61)return false;for(let i=0;i<7;i++){const d=addD(t,-i);if(S.logs[d]&&S.logs[d].st!=='rest')return true}return false},pr:()=>[clamp(dayNum(todayStr()),0,61),61]},
  {id:'d90',ic:'🏆',n:'Completar los 90 días',d:'Llega al día 90 y cierra el reto.',ok:()=>!!S.finished,pr:()=>[clamp(dayNum(todayStr()),0,90),90]}];
 function checkAch(){const out=[];const t=todayStr();ACH.forEach(a=>{if(!S.ach[a.id]&&a.ok()){S.ach[a.id]=t;out.push(a)}});if(out.length)save();return out.concat(checkHabAch(),checkMindAch())}
+
+/* ===== v6: desplazar la semana un día ===== */
+function shiftDates(ds){const dw=dowOf(ds),last=addD(ds,5-dw),a=[];for(let d=ds;d<=last&&dayNum(d)<=TOTAL;d=addD(d,1))a.push(d);return a}
+function shiftPreview(ds){const n=dayNum(ds),dw=dowOf(ds);
+  if(n<1||n>TOTAL)return{ok:false,why:'Fuera del reto.'};
+  if(dw>4)return{ok:false,why:'Solo se puede desplazar de lunes a viernes.'};
+  if(!isTrain(planOf(ds)))return{ok:false,why:'Hoy no hay sesión que mover.'};
+  if(S.logs[ds])return{ok:false,why:'Hoy ya está registrado.'};
+  const D=shiftDates(ds);if(D.length<2)return{ok:false,why:'No queda un día libre en esta semana.'};
+  const old=D.map(effIdx),lastOld=PLAN[old[old.length-1]];
+  if(isTrain(lastOld))return{ok:false,why:'Ya has movido esta semana y el sábado tiene sesión: no cabe otra vez.'};
+  const rows=D.map((d,i)=>({d,from:old[i],to:i===0?6:old[i-1],clash:i>0&&!!S.matches[d]&&isTrain(PLAN[old[i-1]])}));
+  if(D.some(d=>S.logs[d]))return{ok:false,why:'Hay días de esta semana ya registrados.'};
+  return{ok:true,rows,dropped:lastOld}}
+function shiftApply(ds){const p=shiftPreview(ds);if(!p.ok)return false;p.rows.forEach(r=>{S.ov[r.d]=r.to});save();return true}
+function weekShifted(ds){return shiftDates(addD(ds,-dowOf(ds))).some(d=>S.ov[d]!=null)}
+function shiftUndo(ds){const t=todayStr();let c=0;shiftDates(addD(ds,-dowOf(ds))).forEach(d=>{if(d>=t&&S.ov[d]!=null&&!S.logs[d]){delete S.ov[d];c++}});save();return c}
 /* ========= Ilustraciones SVG animadas (figura de palitos) ========= */
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const P=(h,n,hi,eL,hL,eR,hR,kL,fL,kR,fR)=>({h,n,hi,eL,hL,eR,hR,kL,fL,kR,fR});
@@ -807,7 +827,7 @@ function renderHoy(){
   if(n>=50&&n<=70)h+='<div class="banner red"><b>ZONA CRÍTICA · días 50-70</b>Es normal que baje la ilusión. Los días que no apetece son los que cuentan. Hoy: sesión normal, adaptada o mínima. Pero sesión.</div>';
   if(n>=71&&n<=TOTAL)h+='<div class="banner"><b>Recta final</b>Te quedan '+(TOTAL-n)+' días. No cambies de plan: cierra lo que empezaste.</div>';
   const rk=riskInfo();if(rk)h+='<div class="banner warn"><b>Aviso de abandono</b>'+(rk.miss>=2?'Llevas '+rk.miss+' días sin entrenar esta última semana. ':'')+(rk.low?'Tu motivación está baja estos días. ':'')+'No te castigues: reduce el listón. Hoy valen 5 minutos.<div style="margin-top:8px"><button class="btn sm pri" data-act="lazy-min">Plan de 5 minutos</button></div></div>';
-  if(infoOK&&wd<5&&info.state==='pending'){const y=dayInfo(addD(t,-1));if(y.n>=1&&y.state==='missed')h+='<div class="banner warn"><b>Ayer no salió. Sin drama.</b>Hoy toca la sesión de hoy: no se recupera ni se duplica nada. Un día perdido no es un reto perdido.</div>'}
+  if(infoOK&&isTrain(pl)&&info.state==='pending'){const y=dayInfo(addD(t,-1));if(y.n>=1&&y.state==='missed')h+='<div class="banner warn"><b>Ayer no salió. Sin drama.</b>Hoy toca la sesión de hoy: no se recupera ni se duplica nada. Un día perdido no es un reto perdido.</div>'}
   const td=infoOK?testDue(n):null;if(td)h+='<div class="banner"><b>'+td+'</b>Apunta flexiones, dominadas, recepciones, salto y flexibilidad.<div style="margin-top:8px"><button class="btn sm" data-act="go-reg">Registrar marcas</button></div></div>';
   const lastX=S.lastExport?Math.floor((nowMs()-S.lastExport)/864e5):null;
   if(infoOK&&n>=7&&(lastX===null||lastX>=14)&&wd===6)h+='<div class="banner"><b>Copia de seguridad</b>Hoy es domingo: exporta tus datos (Más → Datos) para no perder tu progreso.</div>';
@@ -821,6 +841,7 @@ function renderHoy(){
   if(!infoOK&&n<1)h+='<div class="mu sm" style="line-height:1.6">'+outline(sess).map(esc).join('<br>')+'</div>';
   if(infoOK&&pl.k==='libre')h+='<div class="mu sm">Partido o paseo opcional. Cualquier movimiento suma; si hay partido, regístralo y adapto los días de alrededor.</div>';
   if(infoOK&&pl.k==='descanso')h+='<div class="mu sm">Descanso programado: <b class="g">cuenta para tu racha</b>. Hoy toca recuperar, comer bien y dormir 8-9 horas.</div>';
+  if(infoOK&&weekShifted(t))h+='<div class="banner" style="margin:10px 0 0"><b>📅 Plan desplazado esta semana</b>Las sesiones se han movido un día. El domingo sigue siendo descanso y el lunes vuelve el plan normal.<button class="btn ghost sm" data-act="shift-undo" style="margin-top:8px">Restablecer lo que queda de semana</button></div>';
   if(infoOK&&sess.notes.length)h+='<div class="banner warn" style="margin:10px 0 0"><b>Adaptación</b>'+sess.notes.map(esc).join('<br>')+'</div>';
   if(infoOK&&info.state==='matchPlanned')h+='<div class="banner" style="margin:10px 0 0;background:rgba(184,135,255,.12);border-color:rgba(184,135,255,.4)"><b>⚽ Hoy hay partido</b>Hoy no hay sesión: el partido es el entrenamiento. Confírmalo cuando lo hayas jugado.</div>';
   if(infoOK&&pl.min&&!DONE.includes(info.state)&&info.state!=='rest')h+='<div class="row sp" style="margin-top:12px"><span class="mu sm">Hora de entreno · '+esc(S.settings.time)+'</span><span id="cd17" class="g num" style="font-weight:800"></span></div>';
@@ -839,7 +860,7 @@ function renderHoy(){
     else if(pl.k==='libre')h+='<button class="btn pri cta" data-act="sat">Registrar partido o paseo</button>';
     else h+='<button class="btn pri cta" data-act="start">Empezar entrenamiento</button>';
     if(!DONE.includes(s)&&s!=='rest'&&s!=='free'&&pl.k!=='descanso'&&s!=='matchPlanned'||(pl.k==='libre'&&!DONE.includes(s)&&s!=='free')){
-      h+='<div class="grid2" style="margin-top:10px"><button class="btn bad" data-act="lazy">Hoy no tengo ganas</button><button class="btn" data-act="quick-log" data-d="'+t+'">Ya entrené · registrar</button></div>'}
+      h+='<div class="grid2" style="margin-top:10px"><button class="btn bad" data-act="lazy">Hoy no tengo ganas</button><button class="btn" data-act="quick-log" data-d="'+t+'">Ya entrené · registrar</button></div>'+(shiftPreview(t).ok?'<button class="btn" data-act="shift" style="margin-top:8px">📅 Hoy no puedo: mover la semana un día</button>':'')}
     h+='<div class="row" style="margin:10px 0 14px"><button class="btn ghost sm" data-act="match-new" style="flex:1">⚽ Registrar partido</button></div>'}
   if(infoOK&&wd===6)h+='<div class="card glow"><h3>Domingo · evaluación semanal</h3><p class="sm mu" style="margin-bottom:10px">Tu resumen automático de la semana '+w+'.</p><button class="btn pri" data-act="week-rep" data-w="'+w+'">Abrir informe</button></div>';
   if(infoOK&&[30,60,90].includes(n))h+='<div class="card glow"><h3>Evaluación del día '+n+'</h3><button class="btn pri" data-act="eval" data-n="'+n+'">Abrir evaluación</button></div>';
@@ -902,6 +923,11 @@ function lazyLazy(){const t=todayStr(),n=dayNum(t),st=streaks(),cp=comp(),xp=tot
   openSheet('<div class="grab"></div><h2 class="disp" style="font-size:22px">Vamos a ello</h2><p class="msg" style="margin:10px 0">'+esc(FIRM[(n+2)%FIRM.length])+'</p>'+zone+'<div class="card"><h3>Por qué empezaste</h3><p class="sm">'+esc(S.settings.why)+'</p></div><div class="card"><h3>Lo que ya has construido</h3><div class="grid2 sm"><div><b class="num">'+done+'</b> '+(done===1?'sesión':'sesiones')+'</div><div><b class="num">'+st.cur+'🔥</b> racha (récord '+st.best+')</div><div><b class="num">'+xp+'</b> XP</div><div><b class="num">'+(cp.pct===null?'—':cp.pct+'%')+'</b> cumplimiento</div></div>'+(rec.length?'<div class="mu sm" style="margin-top:8px">'+rec.join(' · ')+'</div>':'')+'</div><div class="card"><h3>Regla de los 5 minutos</h3><p class="sm">Calentamiento y una versión fácil. Si después necesitas parar, paras: el día cuenta (+5 XP). Si te animas, seguimos.</p></div><div class="acts"><button class="btn pri cta" data-act="lazy-min">Empezar mis 5 minutos</button><button class="btn ghost" data-act="close-sheet">Ahora no</button></div>')}
 function lazyTired(){const t=todayStr();openSheet('<div class="grab"></div><h2 class="disp" style="font-size:22px">Cansancio real</h2><p class="mu" style="margin:8px 0 12px">El cuerpo cansado necesita otra cosa que el cuerpo con pereza. Duerme 8-9 h, come bien e hidrátate. Hoy bajamos el listón, sin culpa.</p><div class="acts"><button class="btn pri" data-act="adapted-go">Sesión adaptada (7 XP)</button><button class="btn" data-act="lazy-min">Solo 5 minutos y decido</button><button class="btn" data-act="rest-ask" data-d="'+t+'">Descansar hoy (cuenta para la racha)</button></div>')}
 function lazySick(ds){ds=ds||todayStr();openSheet('<div class="grab"></div><h2 class="disp" style="font-size:22px">Hoy no entrenas</h2><p class="mu" style="margin:8px 0 12px">Cuando hay enfermedad o dolor, descansar es lo correcto. No te voy a presionar. Si tienes dolor articular, mareo, dolor de pecho o falta de aire fuera de lo normal, detén todo y busca atención médica según la gravedad.</p><div class="acts"><button class="btn pri" data-act="rest-ask" data-d="'+ds+'">Registrar descanso (mi racha sigue)</button><button class="btn ghost" data-act="close-sheet">Cerrar</button></div>')}
+
+function shiftFlow(){const t=todayStr(),p=shiftPreview(t);if(!p.ok){toast(p.why);return}
+  const rows=p.rows.map(r=>'<div class="row sp sm" style="padding:6px 0;border-bottom:1px solid var(--ln)"><b>'+DN[dowOf(r.d)]+(r.d===t?' (hoy)':'')+'</b><span style="text-align:right">'+esc(r.to===6?'Descanso (cuenta para tu racha)':PLAN[r.to].n)+(r.clash?' · ⚠ choca con tu partido':'')+'</span></div>').join('');
+  const clash=p.rows.some(r=>r.clash);
+  openSheet('<div class="grab"></div><h2 class="disp" style="font-size:22px">Mover mi semana un día</h2><p class="mu" style="margin:8px 0 10px">Hoy descansas sin perder la racha y cada sesión pasa al día siguiente. No se duplica nada. El domingo sigue siendo descanso y el lunes vuelve el plan normal.</p><div class="card">'+rows+'</div><p class="mu sm" style="margin:8px 0">'+(isTrain(p.dropped)?'':'Se pierde solo la sesión opcional de partido o paseo del sábado, que puedes registrar igualmente. ')+(clash?'⚠ Tienes un partido registrado en un día en el que cae una sesión: ese día cuenta el partido y esa sesión se queda fuera.':'')+'</p><div class="acts"><button class="btn pri" data-act="shift-do">Confirmar el desplazamiento</button><button class="btn ghost" data-act="close-sheet">Cancelar</button></div>')}
 /* ========= Gráficas (SVG, datos reales) ========= */
 const GC='#2dff7a';
 function niceRange(a,b){if(a===b){a-=1;b+=1}const p=(b-a)*.15;return[a-p,b+p]}
@@ -1462,6 +1488,7 @@ document.addEventListener('click',e=>{
    case'sess-resume':{const ss=readSess();if(ss)runCoach(ss.ds,ss.opt,ss);else{toast('La sesión ya no está disponible.');renderHoy()}break}
    case'sess-drop':clearSess();renderHoy();break;
    case'set-rest':S.settings.rest=+el.dataset.v;save();renderMas();break;
+   case'shift':shiftFlow();break;case'shift-do':if(shiftApply(t)){closeSheet();renderAll();toast('Semana desplazada. Hoy descansas y tu racha sigue.')}else toast('No se puede desplazar ahora.');break;case'shift-undo':{const c=shiftUndo(t);renderAll();toast(c?'Plan restablecido.':'No había nada que restablecer.')}break;
    case'lazy':lazyFlow();break;case'lz-lazy':lazyLazy();break;case'lz-tired':lazyTired();break;case'lz-sick':lazySick();break;
    case'lazy-min':closeSheet();runCoach(t,{mode:'min'});break;
    case'adapted-go':openPre(t);PRE.easy=true;renderPre();break;

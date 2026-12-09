@@ -56,3 +56,9 @@ App web de entrenamiento de 90 días (fuerza + portería de fútbol siete) en un
 - El registro rápido incluye ánimo, estrés, lectura, respiración y desconexión (todo opcional). El informe del domingo incluye la mente y relaciones basadas solo en datos registrados.
 - Logros de mente sin XP; el ánimo nunca puntúa.
 - Almacenamiento: nueva clave `proyecto90.mind`; las demás no cambian. La copia JSON incluye el diario.
+
+
+### v2026.12.09-1
+- Botón «Mover la semana un día» (Hoy): hoy pasa a descanso justificado (la racha sigue) y las sesiones de lunes a viernes se desplazan un día. El domingo sigue siendo descanso y el lunes vuelve el plan normal. Se puede restablecer.
+- Nuevo campo `ov` en los datos (con migración automática); los datos anteriores no se tocan.
+- La bonificación semanal cuenta las sesiones según el plan del día, no solo de lunes a viernes.
